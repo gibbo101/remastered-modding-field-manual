@@ -88,15 +88,35 @@ need the DLL or a launcher patch:
 - **Sounds and EVA the DLL sends** follow whatever name the DLL chooses, so pick them by `ActLike`:
   [TD sounds from the base game](../using-what-the-player-owns/td-sounds-from-the-base-game.md).
 
+## Choosing the picker's rows
+
+The launcher fills each lobby slot's faction combo box once, in `0x677C80`, and only while it is empty. For each
+country it adds a row:
+
+- the country's icon (`0x1555F00(std::string* out, int faction)`), added with the combo's add-item (`0xF9FB70`);
+- a tooltip, `TEXT_FACTION_BONUS_<COUNTRY>`: a 0x18-byte object built by `0xF92BC0` and set with
+  `0xFA0720(row, tooltip)`;
+- the country's value, set on the combo's list at `+0x1C` with `0xF74A60(row, value)`. Values run from Spain 2 to
+  Turkey 9, and Random is 42.
+
+The slot then calls `0x677950`, which selects the row holding the slot's value. Hook that call, clear the list with
+`0x675920`, and add the rows you want the same way, in any order. Build each string with the launcher's own
+`std::string` calls, so that it frees them itself. Picks, AI slots and the lobby's saved settings all work by value,
+so they need nothing else. The drop-down's height is `Combo_Listbox` in `BUTTONFACTIONCOMBOBOX.BUI`.
+
+The addresses are ClientG 1.153.745903's. Check each call's first bytes before you use it, and leave the list as the
+launcher built it when they differ: a different client puts this code elsewhere.
+
 ## Traps
 
 - **`PlayerPtr` is every house in turn.** In the Remastered DLL, `HouseClass::AI` calls
   `Logic_Switch_Player_Context(this)` first, so inside it `this == PlayerPtr` is always true. Test `IsHuman`, or
   the DLL's current local player index, instead.
-- **Eight rows, fixed.** The picker lists the eight countries in the launcher's own order. Reordering
+- **Eight rows, fixed in the data.** The picker lists the eight countries in the launcher's own order. Reordering
   `FACTIONS.XML` changes nothing, a commented-out entry leaves a blank row that still selects its country, and
-  changing an entry's `CampaignType` crashes the launcher at boot (observed). So eight rows is the ceiling, Allied
-  and Soviet included, and any rows you don't use stay as duplicates.
+  changing an entry's `CampaignType` crashes the launcher at boot (observed). So the data gives eight rows, Allied
+  and Soviet included. To list fewer, or in another order, refill the list from the DLL
+  ([Choosing the picker's rows](#choosing-the-pickers-rows)).
 - **A decoupled country must never unlock its old side.** If a building grants the new faction's tree, give it the
   faction's own mask, never the country's bit, or the country's old side tree comes with it.
 - **The launcher's preloaded icons only.** Pointing `SmallIconName` at any other atlas region crashes the launcher
@@ -114,16 +134,19 @@ need the DLL or a launcher patch:
 - **TF** uses both routes: Spain and Greece remapped to `HOUSE_GOOD` and `HOUSE_BAD`, Germany
   decoupled into a side of its own. All of it played in skirmish and LAN, under Proton on Linux and on the Steam
   Deck.
+- **Refilling the list** was played in skirmish on the Steam Deck: Allies, moved to the third row, started its match
+  as Allies.
 - Observed only: the picker's fixed order and the two boot crashes.
 
 > [!TIP]
 > **In Tiberian Factions**
 >
-> TF plays five factions on the eight rows: Spain is TD's GDI and Greece TD's Nod (both remapped), Germany is
-> Tiberian Sun's GDI (decoupled), England stays Allied and the USSR Soviet. The remaining three rows are labelled
-> as duplicates of Allied and Soviet for now, and they're where TF's next factions go: more are on the way. GDI,
-> Nod and TS GDI load TD's sidebar scene.
+> TF plays five factions on the countries: Spain is TD's GDI and Greece TD's Nod (both remapped), Germany is
+> Tiberian Sun's GDI (decoupled), England stays Allied and the USSR Soviet. Its picker lists each once: GDI, Nod,
+> Allies, Soviet, then Tiberian Sun's GDI while its HD pack is loaded, and Random. Ukraine, France and Turkey stay
+> in the data, unlisted, and they're where TF's next factions go: more are on the way. GDI, Nod and TS GDI load
+> TD's sidebar scene.
 >
 > ![The lobby faction picker](img/lobby-faction-picker.jpg)
 >
-> The lobby picker's eight rows: GDI's silver coin, Nod's scorpion, Soviet and Allied, then a Soviet duplicate, TS GDI's gold coin and two Allied duplicates, plus random. The player's name is blanked.
+> The lobby picker, one row per faction: GDI's silver coin, Nod's scorpion, the Allied and Soviet crests, TS GDI's gold coin, then random. The player's name is blanked.
