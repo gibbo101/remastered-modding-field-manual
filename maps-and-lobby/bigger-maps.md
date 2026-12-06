@@ -17,8 +17,8 @@ unproven: [LAN games with a joiner on a big map, a map editor for the 256 grid (
 **Holds for:** C&C Remastered Collection, Steam build 21590013. EA has stopped patching the game and archived the
 source in January 2025, so this should hold.
 
-**Status:** built and played on Linux and the Steam Deck, but not yet in a Tiberian Factions release. LAN with a joiner
-hasn't been tested.
+**Status:** built and played on Linux and the Steam Deck. The 256 grid ships in Tiberian Factions, with no map past
+128 × 128 in a release yet. LAN with a joiner hasn't been tested.
 
 **HD mode only.** Classic graphics can't draw a map past 128 cells: the legacy renderer's buffer is 128 cells wide,
 and big maps run with it switched off (see the engine side below). A mod with big maps should lock classic mode
@@ -276,9 +276,9 @@ At its worst the server spends about 8 ms of each 17 ms tick, and the match ran 
 > [!TIP]
 > **In Tiberian Factions**
 >
-> TF's big-map work runs on a development branch, not yet in a release. It plays maps up to 253×253, about four
-> times Red Alert's largest, with every existing official and TD map loading unchanged on the new grid. A 200×200
-> test map plays on the Steam Deck without a felt slowdown.
+> TF runs on the 256 grid, with every existing official and TD map loading unchanged on it, and no map past 128 in
+> a release yet. A development build plays maps up to 253×253, about four times Red Alert's largest. A 200×200 test
+> map plays on the Steam Deck without a felt slowdown.
 >
 > ![A 253x253 map at the farthest zoom](img/megamap-253.jpg)
 >

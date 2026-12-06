@@ -258,7 +258,8 @@ offset from such a page, check the SHA-256 of the user's `ClientG.exe` against i
   terrain tileset gets one fixed red whoever owns it; a Neutral object keeps raw house green (export it as JP to colour it).
 - [Sprite memory and DDS](art/sprite-memory-and-dds.md): the launcher uploads every enabled mod's textures at
   start-up; ZIP frames cost 4 bytes a pixel of their crop; loose DDS frames about a quarter but need the whole
-  canvas, and DXT shifts greys toward team-colour green.
+  canvas, and DXT shifts greys toward team-colour green; a DLL can upload a BC7 copy of each ZIP frame instead
+  (5.47 GB to 3.44 GB of video memory at a 1080p menu).
 - [Sidebar cameos](art/sidebar-cameos.md): stock cameos are 341x256 BUILDICON_* atlas regions; new ones are loose TGA
   or DDS; the DLL's sidebar AssetName picks the entry, so per-player suffixes swap cameos at runtime; Busy draws
   nothing.
@@ -323,7 +324,7 @@ offset from such a page, check the SHA-256 of the user's `ClientG.exe` against i
 ## Open questions
 
 - [Open questions](open-questions.md): unproven research only, never a recipe. Scripted co-op missions, players
-  changing the rules, Tiberian Sun theatres, music built from the player's own copy, tileset video memory, which mod's
+  changing the rules, Tiberian Sun theatres, music built from the player's own copy, which mod's
   loose file wins, theatre slots past 5, hiding units from radar, how a campaign ends, untouched launcher data
   (cursors, lobby lists, slash commands, CNCRULES.XML's difficulty table and CNC_Config). Each entry links TF's design
   doc.

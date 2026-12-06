@@ -1,10 +1,10 @@
 ---
 title: Sprite memory and DDS
-description: "The launcher keeps every texture of every enabled mod in video memory from start-up, uncompressed for ZIP frames; DDS cuts that by about three quarters but has rules (loose files only, whole canvas, no crop) and DXT rounds greys toward green, so ship terrain, the UI atlas and cameos as DDS and sprites as ZIPs."
+description: "The launcher keeps every texture of every enabled mod in video memory from start-up, uncompressed for ZIP frames; DDS cuts that by about three quarters but has rules (loose files only, whole canvas, no crop) and DXT rounds greys toward green, so ship terrain, the UI atlas and cameos as DDS and sprites as ZIPs; a DLL can hand the graphics card a BC7 copy of each ZIP frame instead, at about a byte a pixel and without DXT's colour shift."
 tags: [art, video-memory, dds, zip, performance, hd]
 holds_for: Steam build 21590013
 status: verified
-unproven: [the numbers on cards other than the one measured]
+unproven: [the numbers on cards other than the ones measured, BC7's memory and start-up figures on Windows (played, not measured)]
 ---
 
 > [!NOTE]
@@ -82,6 +82,38 @@ uncompressed frame, and in that test whole-canvas DDS frames saved about 250 MB 
 of them are big, flat or drawn small, and none carries team colour. **Unit and building sprites are better left as
 ZIPs.**
 
+## BC7 frames from your DLL
+
+A third way keeps the ZIPs and hands the graphics card a BC7 copy of each frame. BC7 costs about a byte a pixel, like
+DXT5, but keeps colours far closer, so team colour comes through clean. It is a launcher code patch, made from the copy
+of your DLL the launcher loads at start-up (see
+[Patching the launcher's code from your DLL](../clientg-ram/patching-the-launchers-code.md)):
+
+- **A pack of BC7 frames** beside the ZIPs. Each frame is the RGBA the launcher would upload (top-down, red first),
+  padded with transparent pixels to a multiple of 4 on a side its canvas has room for, since Direct3D 11 takes BC7 only
+  in whole 4 × 4 blocks, with its padded crop stored beside it. A frame with no room stays out. Key each frame by its
+  path and its ZIP member's CRC, so a ZIP newer than the pack loads as before.
+- **At the mount,** where the launcher unzips each member, skip the unzip of a `.tga` the pack holds with the same CRC
+  and size: hand back a TGA header with the padded size and a marker, and rewrite the frame's `.meta` crop to the
+  padded one.
+- **At the load,** a marked header loads header-only, and the texture made from it takes the pack's blocks.
+- **On the device,** hook texture and view creation. The launcher names RGBA8 for every sprite's view, so a BC7
+  texture's view has to name BC7 too. Make a 4 × 4 BC7 texture and view first, and hook nothing if the device refuses
+  them; if it refuses one frame, decode that frame and make it as RGBA.
+
+With a large HD pack and a mod's own art, measured on the same setups each time:
+
+| | ZIP frames | BC7 copies |
+|---|---|---|
+| Desktop, video memory at the menu (1080p) | 5.47 GB | 3.44 GB |
+| Desktop, click to front end | 28.5 s | 23.7 s |
+| Steam Deck, graphics memory in a match | 4.8 GB | 3.4 GB |
+| Steam Deck, click to front end | 40 s | 34 s |
+
+For the HD pack's frames alone, video memory fell by about 60%. Frame times in play are the same (a played Deck match,
+90 fps). Every frame was compared with its source, a median error of 1.2 in 255, and with an encoder that penalises a
+grey leaning toward team green, no frame drew team-colour speckle. A player couldn't tell the two builds apart blind.
+
 ## How it was verified
 
 - **The preload:** the `NOSPLASHPRELOAD` option is in `ClientG.exe`; Tiberian Factions' art dropped to the frog
@@ -93,6 +125,8 @@ ZIPs.**
   time. They show proportions; other cards and drivers will differ.
 - **The DDS rules:** TF's frames in each form, and its shipped loose DDS terrain frames, UI atlas and
   cameos. The green shift was measured on the encoded frames before it was seen in game.
+- **BC7 copies:** measured on a Linux desktop under Proton and on a Steam Deck, and played on Windows without a
+  fault; shipped in Tiberian Factions. Windows was played, not measured.
 
 > [!TIP]
 > **In Tiberian Factions**
@@ -101,4 +135,5 @@ ZIPs.**
 > depend on it: a launcher patch skips the option's test (`ClientG.exe` 1.153 (745903), `cmp byte [0x1F7F455], 0` at `0x7AE14B`,
 > the byte the option clears). TF ships
 > its UI atlas as a 62 MB DDS instead of a 176 MB TGA, and 552 cameos as DDS (about 33 MB instead of 176 MB). Its
-> unit and building sprites stay in ZIPs, after the DDS trial speckled its construction yards.
+> unit and building sprites stay in ZIPs, after the DDS trial speckled its construction yards, and a 383 MB pack of BC7
+> copies (its own art and Tiberian Sun HD Assets') goes to the graphics card instead.
