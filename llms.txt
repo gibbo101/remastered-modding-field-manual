@@ -146,6 +146,10 @@ offset from such a page, check the SHA-256 of the user's `ClientG.exe` against i
   entries (Faction1 GDI _00, Faction2 Nod _01, Faction3-10 the countries _03-_10, no _02) and per-team UIColor.
 - [LAN games](engine/lan-games.md): only the host runs the simulation and the DLL; PlayerPtr switches per player,
   sounds are addressed per house, DLL keyboard reads see the host only, and every player needs the same mods.
+- [Online play for a mod](engine/online-play-for-a-mod.md): the launcher's LAN game is plain UDP (lobby broadcasts
+  on 24298, the match on 16000); hook sendto and connect, give each remote player a 127.0.0.N address, and carry both
+  over SteamNetworkingMessages with Steam lobbies as the game list; ICE off (config 104 = 0) makes it relay-only, so
+  no player sees another's IP.
 - [Save versions](engine/save-versions.md): SAVEGAME_VERSION is the sum of class sizes and DLLLoad runs before the
   version check, so lead the DLL's save data with your own marker and version; a launcher patch can reuse the load
   screen's missing-map refusal.

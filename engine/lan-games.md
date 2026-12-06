@@ -21,11 +21,11 @@ When your mod is meant to be played over LAN, and does anything per player: soun
 handling in the DLL, launcher patches, or optional add-ons. A mod that only changes rules and art works in LAN as
 it does in skirmish.
 
-## Mods play over LAN, not online
+## The base game's online play is off for mods
 
 With a mod enabled, the base game turns its online multiplayer off. Its own text says so: "Multiplayer features are
-unavailable when a mod package is enabled" (in `CONFIG.MEG`'s text file). A mod's multiplayer is LAN games. Checked
-in the game's files.
+unavailable when a mod package is enabled" (in `CONFIG.MEG`'s text file). Checked in the game's files. A mod can
+bring its own online play over Steam: see [Online play for a mod](online-play-for-a-mod.md).
 
 ## One simulation, on the host
 

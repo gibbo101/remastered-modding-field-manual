@@ -34,7 +34,8 @@ Two humans playing a mission with a pre-placed enemy, triggers, a briefing and s
   lobby team (`GlyphX_Assign_Houses`), and the game ends when every house left is allied (`MPlayer_Defeated`). The
   launcher's own co-op campaign is code with no screen or data: `ClientG.exe` has the classes and a
   `Host_Coop_Campaign_Lobby` path, but every faction's `<CoopCampaignType>` in `FACTIONS.XML` is empty and no screen
-  file ships. A mod's multiplayer is LAN only (see [LAN games](engine/lan-games.md)). Red Alert lets a map's
+  file ships. A mod's multiplayer is the launcher's LAN game, which only the mod itself can carry online (see
+  [Online play for a mod](engine/online-play-for-a-mod.md)). Red Alert lets a map's
   triggers win or lose the game only in single player (`Session.Type == GAME_NORMAL` in `HouseClass::AI`).
 - **Untested:** whether opening those gates for a flagged map makes a scripted win fire in a LAN game; how a win
   reaches both humans, since the win action compares with `PlayerPtr`, which switches between players; whether a
