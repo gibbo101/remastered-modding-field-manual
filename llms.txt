@@ -320,6 +320,11 @@ offset from such a page, check the SHA-256 of the user's `ClientG.exe` against i
   dispatcher (0x168A1B0) jumps through 0x168AD74; point deploy/select-all/camera slots at stubs that send mod commands
   0x1032-0x1035; the cameo click's superweapon test (0x73EA39) patched to send START_CONSTRUCTION; input mode
   0x20F1C90. Fragile: one ClientG build; a click can arrive as START_CONSTRUCTION_MULTI, so accept both.
+- [Drawing units live from 3D models](clientg-ram/drawing-units-live-from-models.md): every HD picture comes from
+  CNC::TileMapClass::Get_Tile (0x174F4E0, 14 call sites); redirect them and point a unit's tile at a texture drawn
+  on the launcher's D3D11 device (0x2005120) on a deferred context, once per tile; extra poses get 4x4 placeholder
+  frames whose .meta crop sets the drawn rectangle; never repaint the shared fallback tile. Fragile: one ClientG
+  build; Windows unproven.
 
 ## Open questions
 

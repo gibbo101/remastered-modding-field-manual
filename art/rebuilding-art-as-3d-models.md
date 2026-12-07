@@ -127,6 +127,8 @@ alone came out squat and plain next to the voxel render.
 - **Turrets and racks** are separate frame sets drawn at the hull's canvas centre.
 - **Sprite-only units** (walkers, infantry): build convex parts fitted to TS's frames in TS's camera by silhouette
   and colour classes, pose by pose. A Westwood render, where one exists, beats a 95 px sprite for detail.
+- **Drawn live instead of as frames:** a model can be drawn at the unit's pose in a running game, which is how a
+  vehicle tilts on a slope; see [Drawing units live from 3D models](../clientg-ram/drawing-units-live-from-models.md).
 
 ## Frames, build-ups and overlays
 

@@ -186,6 +186,8 @@ what it does with the technique.
   launcher builds in code, with the sidebar tab icons as the example.
 - [Launcher key commands and superweapon clicks](clientg-ram/launcher-key-commands-and-clicks.md): making the
   deploy, select-all and camera keys act on a mod's own types, and a superweapon fire on one click.
+- [Drawing units live from 3D models](clientg-ram/drawing-units-live-from-models.md): redirecting the launcher's
+  one tile lookup to draw a unit from its model at any pose, tilted vehicles on slopes as the example.
 
 ### Open questions
 - [Open questions](open-questions.md): research not yet proven in game, what's established, and the test that
