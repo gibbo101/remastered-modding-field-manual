@@ -1,5 +1,6 @@
 ---
 title: Red Alert Remastered Modding Field Manual
+description: Modding Command & Conquer Remastered, as learned building Tiberian Factions. Techniques and facts for any Remastered mod, each one verified in the game.
 ---
 
 > [!NOTE]

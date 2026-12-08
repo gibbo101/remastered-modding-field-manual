@@ -42,6 +42,8 @@ clientg-ram|Patching the launcher (advanced)
 SECTIONS
 
 cp "$ROOT/site/quartz.config.ts" "$QUARTZ"/
+# Link previews show the manual's own card, not Quartz's.
+cp "$ROOT/site/og-image.png" "$QUARTZ/quartz/static/og-image.png"
 # The sidebar puts Getting started first, its pages in the README's order; everything else stays alphabetical.
 ORDER=$(grep -o -E '\]\(getting-started/[a-z0-9-]+\.md\)' "$ROOT/README.md" \
   | sed -E 's/^\]\(([a-z0-9-]+)\/([a-z0-9-]+)\.md\)$/\1\n\2/' | awk '!seen[$0]++' \
