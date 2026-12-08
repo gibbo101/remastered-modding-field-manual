@@ -136,7 +136,7 @@ match held 41.9 fps with sprites and 42.1 drawn live.
 > [!TIP]
 > **In Tiberian Factions**
 >
-> A dev-only probe draws ten Tiberian Sun GDI ground units from their HD models, tilted on Tiberian Sun ramps,
+> A dev-only probe draws nine Tiberian Sun GDI ground units from their HD models, tilted on Tiberian Sun ramps,
 > with their turrets carried round on the tilted hull. Each model is textured from its sprite art's own renderer, so
-> live and sprite match to within a few levels of colour, baked shadow included. Aircraft stay level, as in TS, and
-> walkers keep their sprite legs.
+> live and sprite match to within a few levels of colour, baked shadow included. Aircraft and walkers stay sprites,
+> as Tiberian Sun never tilts them.
