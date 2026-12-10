@@ -1,6 +1,6 @@
 ---
 title: A stealth generator
-description: A building that cloaks friendly buildings and units around it, driven through Red Alert's existing cloak system; the one missing line that lets buildings cloak, which types detect (Sensors=, all infantry and ships), the re-cloak delay hiding under SubmergeDelay, the reveals already built in, detectors that reveal stationary objects, armed buildings that uncloak to fire, bibs, and the traps that left a base cloaked forever. Cloaking the only factory of a kind cancels its build.
+description: A building that cloaks friendly buildings and units around it, driven through Red Alert's existing cloak system; the one missing line that lets buildings cloak, which types detect (Sensors=, all infantry and ships), the re-cloak delay hiding under SubmergeDelay, the reveals already built in, detectors that reveal stationary objects, armed buildings that uncloak to fire, bibs, drawing cloaked art see-through for its owner, and the traps that left a base cloaked forever. Cloaking the only factory of a kind cancels its build.
 tags: [behaviours, stealth, cloak, buildings, tiberian-sun, dll]
 holds_for: Steam build 21590013
 status: verified
@@ -64,6 +64,16 @@ Radio contact survives, since only `Detach_All(true)` breaks it.
   uncloaking; `Do_Uncloak` only on one that's `IsCloakable` and cloaked or cloaking. Clear `IsCloakable` before the
   uncloak has finished and the object stays as it is.
 
+## Drawing cloaked art see-through
+
+The launcher draws a cloaked object two ways only: RA's shimmer, or not at all. It has no half-alpha mode for
+object art. To draw it see-through as Tiberian Sun does, export each cloaked entry uncloaked with
+`SHAPE_FADING | SHAPE_GHOST`, visible only to houses allied both ways with its owner, under its asset name with a
+marker in front. In ClientG, redirect the tile lookup ([Drawing units live from 3D models](../clientg-ram/drawing-units-live-from-models.md))
+so the marked name resolves to a copy of the real tile, whose texture is the original drawn once at alpha 136/255,
+just above the launcher's alpha cutoff. No art ships, and every faction's sprites work. This is a ClientG RAM patch,
+so it holds for the one client build that page names.
+
 ## The engine gaps you have to fill
 
 - **Buildings never copy `IsCloakable`.** EA's unit, infantry and vessel constructors copy their type's cloak flag
@@ -95,6 +105,12 @@ Radio contact survives, since only `Detach_All(true)` breaks it.
   kind keeps the build going. Seen in play: a Medium Tank 14% built was abandoned within a frame of its only war
   factory starting to cloak. Keep a house's last factory of a kind out of the cover while it's producing. Whether a
   cloaked factory can start a new build is untested.
+- **Copy a launcher block at its full size.** ClientG's allocator keeps a magic word and the block size just before
+  each block. A shorter copy lets the launcher write past it into the next block's header, which crashes the next
+  free.
+- **Freed addresses come back as different art.** A tile or texture freed at a match's end can return at the same
+  address holding other art. Refresh a tile copy's art fields on every lookup, and rebuild a texture copy when its
+  source view changes.
 - **Footprints with holes.** Finding which building owns a bib has to walk the building's real footprint, holes and
   all, or some bibs float uncovered.
 
@@ -120,6 +136,9 @@ Radio contact survives, since only `Detach_All(true)` breaks it.
   the Medium Tank abandoned and its cost refunded.
 - **TF:** the generator in its release, played under Proton on Linux and on the Steam Deck. The traps
   above were each hit there, and all but the cancelled build fixed.
+- **See-through drawing:** TF's release, where every faction's cloaked buildings, vehicles, infantry and aircraft
+  draw see-through for their owner and hidden for everyone else. Both traps above crashed or drew the wrong art in
+  play before they were fixed.
 - **Unproven:** in play, a cloaked armed building (an Obelisk) charged and failed to fire, which is why the ambush
   step exists. But EA's `BuildingClass::Mission_Attack` does handle the "cloaked" fire result by uncloaking, so the
   reason it didn't fire wasn't traced.
