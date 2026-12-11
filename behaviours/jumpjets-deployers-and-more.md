@@ -34,8 +34,8 @@ flying soldier through:
 - **Move clicks get pulled back** into the unit's own zone. A flyer can cross zones, so don't.
 - **Anti-air only sees aircraft.** Defences that track aircraft need to count an airborne jumpjet as airborne.
 - **Ground weapons can't hit a flyer.** Only anti-air weapons should get an attack cursor over a jumpjet in the air.
-- **A flyer can reveal cloaked units below it,** as TS's jumpjets do. Tiberian Factions has it on a development branch
-  (built, not in a release).
+- **A flyer can reveal cloaked units below it,** as TS's jumpjets do, and Tiberian Factions'
+  do too.
 
 The flight itself can follow OpenTS's jumpjet: ease off near the destination, bob on a slow sine while hovering,
 and land on the nearest free spot. One launcher detail matters: the launcher places a selection box and health bar

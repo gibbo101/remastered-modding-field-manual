@@ -136,5 +136,4 @@ The unused pointers' numbers: `POINTER_LOOT` 0x5F, `POINTER_LOOT_INACTIVE` 0x60,
 >
 > TF's Tiberian Sun factions aim with Tiberian Sun's own cursors, redrawn in HD: the power toggle's bolt, the EMP
 > Cannon's pulse and its out-of-range twin past its 40-cell reach, the Multi-Missile, the Ion Cannon and Drop Pods,
-> and a Radar Scan sweep. A Carryall over a vehicle it can lift shows Tiberian Sun's tote. On a development
-> branch (built, not yet in a release).
+> and a Radar Scan sweep. A Carryall over a vehicle it can lift shows Tiberian Sun's tote.

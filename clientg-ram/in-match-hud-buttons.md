@@ -142,4 +142,4 @@ what those modes are hasn't been checked.
 >
 > A Power button sits between Sell and the map on every faction's sidebar: click it, then click your buildings
 > one after another to power them down or up, as in Tiberian Sun. The power meter's switch on TF's settings page
-> makes the full bar the power made. On a development branch (built, not yet in a release).
+> makes the full bar the power made.
