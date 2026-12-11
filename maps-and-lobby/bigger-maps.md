@@ -282,7 +282,7 @@ At its worst the server spends about 8 ms of each 17 ms tick, and the match ran 
 >
 > ![A 253x253 map at the farthest zoom](img/megamap-253.jpg)
 >
-> TF's 253×253 maze test map on the development branch, at the launcher's farthest zoom with the sidebar open: the
+> TF's 253×253 maze test map, at the launcher's farthest zoom with the sidebar open: the
 > radar's green brackets show how little of the map the screen covers. The branch build's cameos draw blank. Inset: the
 > lobby reads the map as 253x253, but draws its eight start markers bunched in the left half of the preview (seen on two
 > machines; how the lobby reads them is still open).
