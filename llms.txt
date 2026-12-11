@@ -250,7 +250,8 @@ offset from such a page, check the SHA-256 of the user's `ClientG.exe` against i
   are centred like hulls, not stood on the centre; beam line frames 0-4 only, 3 lines per object; only TD's DLL exports beam
   lines; delayed animations draw before they start; height draws as a shift north; a draw scale scales each draw about
   its anchor (the turret shears); EA's measured vehicle centring (Mammoths 2.5 px high, bottoms 6-14 px below); the
-  vortex's fixed 64 px export, top-left anchor and ChronalVortex fields.
+  vortex's fixed 64 px export, top-left anchor and ChronalVortex fields; a range ring laid from whole-pixel line
+  pieces end to end (octagon for weapons, circle for fields), steps inside another ring skipped for one outer outline.
 
 - [HD tilesets and ZIPs](art/hd-tilesets-and-zips.md): a unit's art is a ZIP of <name>-NNNN.tga + .meta frames, one
   tile per shape in a patched copy of RA_UNITS/RA_STRUCTURES/RA_VFX.XML, a buildables entry named RA_<IniName>;

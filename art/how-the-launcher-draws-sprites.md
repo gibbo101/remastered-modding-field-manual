@@ -1,6 +1,6 @@
 ---
 title: How the launcher draws sprites
-description: The rules the HD renderer applies to unit, building, effect and beam art (canvas-centre anchoring and how EA centres its vehicles, a unit's box sized from its reach and walkers centred for it, height drawn as a shift north, the 128-shape limit on second draws, no rotation, draw scale about each draw's anchor, an alpha cutoff near half, baked shadows, beam frames 0 to 4), each one learned from a build that drew wrong.
+description: The rules the HD renderer applies to unit, building, effect and beam art (canvas-centre anchoring and how EA centres its vehicles, a unit's box sized from its reach and walkers centred for it, height drawn as a shift north, the 128-shape limit on second draws, no rotation, draw scale about each draw's anchor, an alpha cutoff near half, baked shadows, beam frames 0 to 4, a range ring laid from straight pieces), each one learned from a build that drew wrong.
 tags: [art, sprites, hd, tilesets, launcher]
 holds_for: Steam build 21590013
 status: verified
@@ -125,6 +125,40 @@ Two things this shows for any effect along a line:
 - **Make the effect the weapon.** Once the band was a chain of discs, its damage could ride the discs too: each
   cell's disc damages what stands in it, so the band hurts what it visibly crosses.
 
+## Worked example: a range ring
+
+A ring round a tower can't be one sprite: sprites can't be rotated (see Rules), and a ring drawn for one range is
+wrong for every other. Build it from short straight pieces instead.
+
+- **One frame per step.** Draw a thin line for each whole-pixel step the outline uses, such as (1, 2) and (2, 1),
+  centred on its own canvas, in a few lengths of each (1, 2, 4 up to 32 steps) so a long edge takes few pieces.
+  Give every frame its own tile, or it draws as a white box.
+- **Lay the pieces end to end on whole pixels.** The launcher centres a sprite on a whole classic pixel, so each
+  piece has to start exactly where the last one ended. Where two pieces overlap, the ring shows a bright spot.
+- **Shape it the way the game measures.** A weapon's reach is the octagon `Distance` measures (the longer axis plus
+  half the shorter), so its ring has corners at (3m, 0) and (2m, 2m) and is laid in (1, 2) steps. A field or sensor
+  that measures true distance gets a circle: one eighth laid in a few steps, mirrored eight ways.
+- **Centre a weapon's ring on its fire point.** `In_Range` measures from the fire point, out to the weapon's range
+  plus its `PrimaryOffset`. A ring round the building's centre sits off from where the tower really reaches.
+- **Make each piece its own object entry.** Export it carried by the building, unselectable, with `VisibleFlags` set
+  to the owner's bit so only the owner sees it, and a `SortOrder` above the layer's objects. It takes no extra shape
+  numbers, so the only limit is how many shapes one frame can hold. Keep to a few hundred: EA's rally-line code
+  notes that too many shapes in one frame crash the client.
+- **Paint it house green and export it with its owner.** The launcher then draws it in the owner's team colour.
+
+**Only the outer edge.** Select several towers of a type and their rings overlap into a tangle of lines. Draw only
+the outline of all of them together: before laying each step, test its midpoint against every other ring of the
+same player, and skip the step if it falls inside one. Test in half pixels, so a midpoint between two whole pixels
+is exact. Use the same measure as the ring's shape: `max + min / 2` against the reach for an octagon, `dx² + dy²`
+against the reach squared for a circle. The steps left over form stretches; lay each stretch with the fewest
+pieces, longest first. Overlapping rings then read as one boundary, the ground every one of those towers covers,
+and the pieces skipped inside are pieces saved from the frame's budget.
+
+> ![Two overlapping range rings drawn as one outline](img/range-rings-outer-outline.jpg)
+>
+> Two overlapping weapon rings, as their owner sees them: one octagon's edge stops where it enters the other, so
+> the pair draws as a single outline with a notch where they meet.
+
 ## Beams
 
 A beam weapon such as the Obelisk's is drawn by the launcher as lines, not as a sprite. Each object exports at most
@@ -179,6 +213,8 @@ line's colour. TD's Obelisk never hits this: its `LineMaxFrames` is 5. Lines can
 - **Observed only, not read from code:** the 128-shape limit on second draws, the ignored rotation, the alpha
   cutoff, the white box, the green placeholder and the squares at frame 5. Each was seen in play and worked around.
   The cause behind each one is inside the launcher.
+- **The range ring:** drawn in play round towers, fields and a building being placed, seen by its owner only and
+  in team colour; overlapping rings drew as one outline, in skirmish on Linux under Proton.
 - **The ignored rotation:** the DLL logged the `Rotation` it exported, and every form drew flat. An earlier test that
   seemed to show a rotated sprite cut to its unrotated frame hadn't recorded which way the art itself faced.
 
