@@ -5,7 +5,7 @@ tags: [engine, launcher, clientg, dll, walls, reference]
 holds_for: Steam build 21590013
 clientg_version: 1.153 (745903)
 status: verified
-unproven: [how the launcher decides to hide a superweapon's cost line, routes for that line and for build hotkeys on new types, and new widgets on the in-match HUD, none of which has been tried with a code patch]
+unproven: [how the launcher decides to hide a superweapon's cost line, and routes for that line and for build hotkeys on new types, none of which has been tried with a code patch]
 ---
 
 > [!NOTE]
@@ -27,7 +27,9 @@ cached records in memory, or through a patch to its code. This page lists each o
 > **"Real wall" means not found yet, not impossible.** Every wall in this table is one nobody has found a way round
 > *so far*. Several rows here started out as walls. The sidebar's faction crest was listed as one for months: data
 > couldn't change it, and attempts kept failing, until re-pointing the launcher's cached records in memory got
-> round it. If you find a route past any wall here, it's a wall no longer.
+> round it. New buttons on the in-match HUD, new cursors and an out-of-range superweapon cursor were all listed as
+> out of reach too, until one patch session found routes past all three. If you find a route past any wall here,
+> it's a wall no longer.
 
 ## The walls, and the way through
 
@@ -40,6 +42,10 @@ cached records in memory, or through a patch to its code. This page lists each o
 | Sidebar tab icons per faction (the launcher builds their names in code) | **RAM lever** (a string in ClientG's image) | Rewrite the four RA prefix strings with TD's, which are shorter and fit. [Rewriting launcher strings in memory](../clientg-ram/rewriting-launcher-strings.md) |
 | EVA voice lines the launcher plays itself: "Mission accomplished", "Mission failed", "Low power", "Select target" and others | **RAM lever** (cached samples) | Overwrite ClientG's cached copy of each sample at match start. The same route carries end-of-game lines, since the launcher drops speech the DLL sends after game over. [EVA voice lines the launcher plays](../sound-and-music/launcher-eva-lines-by-faction.md) |
 | Superweapon that fires on one click, with no targeting cursor | **Code-patch lever** | The cameo click handler's superweapon test. [Launcher key commands and superweapon clicks](../clientg-ram/launcher-key-commands-and-clicks.md) |
+| Cursors of your own | **Data lever** | Retexture ClientG's unused pointers (its RPG set, such as `POINTER_LOOT` and `POINTER_VENDOR`) with loose `MOUSEPOINTERS.XML` and `MOUSEPOINTERSX2.XML`. Adding new pointer names hasn't been tried. [Cursors of your own](../clientg-ram/cursors-of-your-own.md) |
+| The targeting cursor for each superweapon | **Code-patch lever** | The launcher picks it in code from the type the DLL reports and the game type: TD gets its nuke, air strike and Ion Cannon cursors, and Red Alert only its nuke and Chronosphere ones, so a TD Ion Cannon in Red Alert shows the plain crosshair. Patch the choice to call a function of your own. [Cursors of your own](../clientg-ram/cursors-of-your-own.md) |
+| Showing what a player aims or places: range rings, an out-of-range cursor | **Code-patch lever** | Aiming and placing never reach the simulation. Each launcher reads its own input mode and sends it to the host on a mod command. The host draws rings as owner-only exports, and answers an aim per cell through the player's `ActionWithSelected` array, which the launcher's cursor update reads to swap the pointer. [Cursors of your own](../clientg-ram/cursors-of-your-own.md), [How the launcher draws sprites](../art/how-the-launcher-draws-sprites.md) |
+| The power meter's scale (full at 1,500 power made) | **Code-patch lever** | The meter divides by a fixed 1,500. Patch that one load to divide by the power made, or by the drain in low power, so a big base still shows its headroom and a deficit shows red. [In-match HUD buttons](../clientg-ram/in-match-hud-buttons.md) |
 | The deploy key on units other than the stock MCV, the camera-to-construction-yard key for new yards, and select-all filters | **Code-patch lever** | Patch the launcher's key commands into mod commands, and handle them in the DLL. [Launcher key commands and superweapon clicks](../clientg-ram/launcher-key-commands-and-clicks.md) |
 | The credit counter's tick sound, per faction | **Data lever** + DLL | Silence the launcher's own tick sample, and have the DLL play the faction's. The routing is on [TD sounds from the base game](../using-what-the-player-owns/td-sounds-from-the-base-game.md). The silencing: [Credit tick and radar sounds by faction](../sound-and-music/credit-tick-and-radar-by-faction.md) |
 | Music by faction | **Code-patch lever** | `AUDIO_FACTIONS.XML`'s music map is dead (EA's own comment says it isn't used for TD or RA). A launcher hook redirects the music lookup instead. [Music by faction, and the jukebox](../sound-and-music/music-by-faction-and-the-jukebox.md) |
@@ -56,7 +62,7 @@ cached records in memory, or through a patch to its code. This page lists each o
 | Online play with a mod enabled | **Code-patch lever** (two imports) + Steam | The base game turns its online play off for mods. Hook the launcher's `sendto` and `connect` and carry its LAN game over Steam's networking, with Steam lobbies as the game list. [Online play for a mod](online-play-for-a-mod.md) |
 | Sprite frames held uncompressed in video memory | **Code-patch lever** | Keep the ZIPs and hand the graphics card a BC7 copy of each frame from the DLL. [Sprite memory and DDS](../art/sprite-memory-and-dds.md) |
 | The launcher's own co-op campaign mode | **Real wall** (a cut feature; finishing it is untried) | Code without content. `ClientG.exe` has a co-op campaign menu class and a hosting path (`CoordinatorMultiplayerManagerClass::Host_Coop_Campaign_Lobby`, with match-settings, ready and launch calls to EA's online coordinator), but every faction's `<CoopCampaignType>` in `FACTIONS.XML` is empty, and the screen its scene list names, `UI_CampaignMenu_CoOp`, has no `.BUI` in `CONFIG.MEG`. Hosting goes through EA's online service, which is off for mods (see [LAN games](lan-games.md)), so even a working button would start an unmodded match. |
-| New widgets on the in-match HUD | **Open** | The `.BUI` alone can only reshape or hide existing widgets. The front-end route (a new scene and a patch that binds it) hasn't been tried on the in-match HUD. |
+| New buttons on the in-match HUD | **Code-patch lever** + data | Clone a stock HUD button (the map button) in a loose `RA_TACTICAL_UI.BUI` or `TACTICAL_UI.BUI`, and bind its click from a launcher patch the way the HUD binds the stock one's. Its enabled state can follow a flag the DLL already sends, such as the sidebar's `SellBtnEnabled`. The scene loads before the DLL runs, so the button's place in the row is fixed. Shipped in Tiberian Factions. [In-match HUD buttons](../clientg-ram/in-match-hud-buttons.md) |
 | A new superweapon's sidebar cameo showing "Cost: $0" | **Open** | Observed: the stock superweapons' cameos show no cost line, and a new one shows "Cost: $0". EA's DLL sends a cost of 0 for every superweapon, so the launcher hides the line by some other test, not yet found. It isn't an asset-name list: `ClientG.exe`'s `SW_` names sit only in its build-command tables, beside command numbers. Not tried with a code patch. |
 | The build hotkeys for new buildings and units | **Open** | Each build command names one stock object. Not tried since code patching became possible. |
 

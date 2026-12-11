@@ -187,6 +187,10 @@ what it does with the technique.
   launcher builds in code, with the sidebar tab icons as the example.
 - [Launcher key commands and superweapon clicks](clientg-ram/launcher-key-commands-and-clicks.md): making the
   deploy, select-all and camera keys act on a mod's own types, and a superweapon fire on one click.
+- [In-match HUD buttons](clientg-ram/in-match-hud-buttons.md): a button of your own in the sidebar's Repair and
+  Sell row that aims at the map, and rescaling the power meter.
+- [Cursors of your own](clientg-ram/cursors-of-your-own.md): new cursors from the launcher's unused pointers, a
+  targeting cursor per superweapon, a unit action's cursor, and an out-of-range cursor while a player aims.
 - [Drawing units live from 3D models](clientg-ram/drawing-units-live-from-models.md): redirecting the launcher's
   one tile lookup to draw a unit from its model at any pose, tilted vehicles on slopes as the example.
 

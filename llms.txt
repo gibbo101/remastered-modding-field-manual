@@ -321,6 +321,14 @@ offset from such a page, check the SHA-256 of the user's `ClientG.exe` against i
   dispatcher (0x168A1B0) jumps through 0x168AD74; point deploy/select-all/camera slots at stubs that send mod commands
   0x1032-0x1035; the cameo click's superweapon test (0x73EA39) patched to send START_CONSTRUCTION; input mode
   0x20F1C90. Fragile: one ClientG build; a click can arrive as START_CONSTRUCTION_MULTI, so accept both.
+- [In-match HUD buttons](clientg-ram/in-match-hud-buttons.md): clone the map button in a loose RA_TACTICAL_UI.BUI
+  or TACTICAL_UI.BUI; bind its click after the map button's (0x7409E8); enable it from SellBtnEnabled in the sync
+  (0x74479F, [ebp-0xD4]+0x45); aim from it with 0x1689200 and keep the aim by repointing the cancel calls at
+  0x168AE9D and 0x168BB7E; input mode 1 = placing, 4 = aiming; the power meter's 1/1500 load at 0x6FF360.
+- [Cursors of your own](clientg-ram/cursors-of-your-own.md): retexture the unused RPG pointers (POINTER_LOOT 0x5F
+  and kin) with loose MOUSEPOINTERS.XML and MOUSEPOINTERSX2.XML; patch Red Alert's targeting choice (0x168D8C5) and
+  hook the pointer store (0x168DA5B) to pick your own; out of range: the launcher sends its aim on a mod command, the
+  host fills ActionWithSelected per cell, the hook reads it (player +0xAC). Aimed special's type and ID: input +0x1C, +0x20.
 - [Drawing units live from 3D models](clientg-ram/drawing-units-live-from-models.md): every HD picture comes from
   CNC::TileMapClass::Get_Tile (0x174F4E0, 14 call sites); redirect them and point a unit's tile at a texture drawn
   on the launcher's D3D11 device (0x2005120) on a deferred context, once per tile; extra poses get 4x4 placeholder
