@@ -153,7 +153,7 @@ which it takes in `ecx`, not on the screen's. A click arrives as event 4 on the 
 > [!TIP]
 > **In Tiberian Factions**
 >
-> TF's FACTION ENCYCLOPEDIA sits under the ADD-ONS button, with a tab for each of its five factions. Each tab opens
+> TF's FACTION ENCYCLOPEDIA sits under the ADD-ONS button, with a tab for each of its six factions. Each tab opens
 > with an ABOUT row, then lists infantry, vehicles, aircraft, ships and structures, cheapest first. The selected
 > entry shows its in-game picture in its house colour, a description from the original games' manuals, what it
 > needs, and its stats (cost, strength, armour, speed or power, sight, weapons, damage, range, reload, seats).
