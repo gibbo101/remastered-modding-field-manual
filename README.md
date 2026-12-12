@@ -95,6 +95,8 @@ what it does with the technique.
   reading the launcher's memory.
 - [A new resource on the official skirmish maps](maps-and-lobby/official-maps-with-tiberium.md): Tiberium (or any
   new resource) on Red Alert's own skirmish maps, thumbnails included.
+- [A joiner taking an AI's lobby colour](maps-and-lobby/lobby-colours.md): letting LAN joiners swap colours with an
+  AI, as the host can.
 
 ### Sound and music
 - [EVA voice lines the launcher plays](sound-and-music/launcher-eva-lines-by-faction.md): giving each faction its

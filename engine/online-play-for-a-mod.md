@@ -101,6 +101,11 @@ player were within a millisecond.
 - **Two paths to one player.** If two players on one network also hear each other over Steam, they get every
   message twice; the later copy of the launch message sets the address a joiner connects to, and a second connection
   for the same Steam ID is rejected. While in an online lobby, send the lobby broadcast only over Steam.
+- **Loop the lobby broadcasts back to the sender.** On a LAN a broadcast reaches its sender too, and the lobby
+  relies on it: a colour pick, the host's included, is a broadcast request the host must hear
+  ([A joiner taking an AI's lobby colour](../maps-and-lobby/lobby-colours.md)). Send a copy of each lobby broadcast
+  back to the launcher at `127.0.0.1`, or the host's colour picks revert after a few seconds. Faction picks escape
+  it, because the host applies those directly.
 - **The host runs the match.** As in any LAN game ([LAN games](lan-games.md)), the host's machine simulates for
   everyone, so if the host leaves, the match ends.
 
@@ -115,6 +120,8 @@ player were within a millisecond.
   capture found the game's traffic going only to Valve relay addresses (checked against Steam's published relay
   list, `ISteamApps/GetSDRConfig`).
 - **The base game's online play:** one packet capture of a vanilla online match.
+- **The loop-back:** without it, the host's colour picks over online play revert after a few seconds; with it,
+  they hold and swap with the AI holding the colour, on both players' screens.
 - **Unproven:** two players on one local network with relay-only (Steam should relay them like any other pair); a
   Steam invite into the mod's game, which needs its own handling because the launcher's invite is for its own
   lobbies; more than three human players in one match.
