@@ -159,7 +159,7 @@ why per-faction crests come from [re-pointing records in memory](../clientg-ram/
 - **The tags:** read in the stock main menu (`Button_Exit`'s rect `02 10` sits before its name, with values in 0 to
   1), and used by TF's menu, lobby, dialog, loading-screen and HUD edits.
 - **Screens by `FACTIONS.XML`:** the stock file's `GUIFileNames` entries, and TF, which swaps its lobbies,
-  LAN screens and HUD to TD's, and loads two HUD scenes of its own under new names.
+  LAN screens and HUD to TD's, and a TF test build that loads two HUD scenes under new names.
 - **Cloned widgets:** TF's main menu carries cloned buttons, and a HUD test with inserted widgets drew
   normally.
 - **Menu art:** the stock `RA_MAINMENUBG_02.DDS` read from `TEXTURES_SRGB.MEG` for this page (no mip count, its
@@ -174,8 +174,8 @@ why per-faction crests come from [re-pointing records in memory](../clientg-ram/
 >
 > TF restyles Red Alert's main menu in steel and green, reorders its buttons, and clones Exit Game's button three times
 > for its own menu entries. Its lobbies, dialogs and loading screen are restyled the same way. GDI and Nod get TD's
-> whole HUD scene through `FACTIONS.XML`, and Tiberian Sun's GDI and Nod a scene each of their own. TF's repository also
-> has a step-by-step
+> whole HUD scene through `FACTIONS.XML`, and so do Tiberian Sun's GDI and Nod. TF's repository also has a
+> step-by-step
 > [main-menu restyle guide](https://github.com/gibbo101/cnc-ra-tiberian-factions/blob/main/docs/main-menu-restyle-guide.md)
 > with its scripts.
 >

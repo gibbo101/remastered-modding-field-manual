@@ -214,8 +214,8 @@ Steam client in the initial one.
 > TF's radar crest follows the picked faction: TD's eagle for GDI, the scorpion for Nod, a Tiberian Sun crest for
 > TS GDI. Both TD logos are already in the stock atlas as regions Red Alert never draws, so re-pointing the crest
 > records costs no new art. The same patch re-points the small Allied and Soviet logos the waypoint and rally
-> markers use. GDI and Nod get their sidebars as data, from TD's HUD scene in `FACTIONS.XML`, and Tiberian Sun's
-> sides from scenes of their own. To reach LAN joiners too, TF relies on ClientG loading the mod's DLL briefly at
+> markers use. GDI, Nod and Tiberian Sun's GDI and Nod get their sidebars as data, from TD's HUD scene in
+> `FACTIONS.XML`. To reach LAN joiners too, TF relies on ClientG loading the mod's DLL briefly at
 > its own start-up on every machine. A hook installed during that load lets each player's launcher run the patch
 > for itself. See
 > [Patching the launcher's code from your DLL](patching-the-launchers-code.md).
