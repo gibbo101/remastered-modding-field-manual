@@ -117,16 +117,17 @@ offset from such a page, check the SHA-256 of the user's `ClientG.exe` against i
   .BUI screens of both games.
 - [Per-AI lobby difficulty](maps-and-lobby/per-ai-lobby-difficulty.md): the launcher never sends per-AI skirmish
   difficulty to the DLL; read ClientG's AIPLAYERn records (stride 0xA8: team +0x50, ActLike +0x54, difficulty +0x64,
-  colour +0x68, AI flag +0x5C), stepping over humans seated between AIs, and pick the live copy; on ClientG 1.153
-  read the lobby managers' vectors (skirmish [0x1FA5A6C]+0x4C, LAN [0x1FA8874]+0x1F0) before scanning. Read-only. Fragile: one ClientG build; AI houses' IniName becomes 'Computer'
-  before CNC_Set_Difficulty (1 in skirmish, -1 in LAN); what the settings file holds (tagged records, CASUAL label,
-  match-start counter).
+  colour +0x68, AI flag +0x5C), stepping over humans seated between AIs, and pick the live copy; on ClientG 1.153 read
+  the lobby managers' vectors (skirmish [0x1FA5A6C]+0x4C, LAN [0x1FA8874]+0x1F0) before scanning. Read-only. Fragile:
+  one ClientG build; AI houses' IniName becomes 'Computer' before CNC_Set_Difficulty (1 in skirmish, -1 in LAN); what
+  the settings file holds (tagged records, CASUAL label, match-start counter).
 - [A new resource on the official skirmish maps](maps-and-lobby/official-maps-with-tiberium.md): rewrite the 230
   stock SCM<n>EA.INI maps from MAIN.MIX (OverlayPack, MINE lines, [STRUCTURES]), shadow them from CCDATA, repaint
   the MOBIUS_RED_ALERT_MULTIPLAYER_<N>_MAP.DDS thumbnails, add the overlay's tiles to every theatre.
 - [A joiner taking an AI's lobby colour](maps-and-lobby/lobby-colours.md): the host's launcher decides every colour
-  change (BC_PLAYER_COLOR_MESSAGE, Steam IDs at bits 499/563/627, colour 0-7); a held colour swaps only for the host.
-  A 35-byte patch at ClientG 0x79D0F8 also swaps when the holder's AI flag (+0x5C) is set. Fragile: one ClientG build.
+  change (BC_PLAYER_COLOR_MESSAGE, Steam IDs at datagram bits 499/563/627, colour 0-7); a held colour swaps only for the
+  host. A 35-byte patch at ClientG 0x79D0F8 also swaps when the holder's AI flag (+0x5C) is set. Fragile: one ClientG
+  build.
 
 ## Sound and music
 
@@ -317,7 +318,8 @@ offset from such a page, check the SHA-256 of the user's `ClientG.exe` against i
 - [Re-pointing launcher UI art in memory](clientg-ram/repointing-atlas-regions.md): give a third faction or
   sub-faction its own radar crest and HUD logos by rewriting ClientG's cached atlas-region records. Fragile: verified
   against one ClientG build only; why ptrace_scope doesn't block it under Proton. ClientG has no ASLR (base
-  0x400000, PE stamp 0x6706BD87), so fixed pointers can replace a scan; the crest's drawn copies have none.
+  0x400000, PE stamp 0x6706BD87), so fixed pointers can replace a scan; a bounded pointer search found none to
+  the crest's drawn copies.
 - [Patching the launcher's code from your DLL](clientg-ram/patching-the-launchers-code.md): ClientG loads the mod's
   DLL at start-up for CNC_Version; DllMain there can pin the DLL and hook launcher functions on every machine.
   Compare stock bytes before every write. Fragile: one ClientG build only; ClientG has a fixed base (0x400000, no

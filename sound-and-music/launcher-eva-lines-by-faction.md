@@ -160,7 +160,7 @@ reaches, and the walk leaves them alone. The two 3D caches beside it (`+0x104` a
 > [!TIP]
 > **In Tiberian Factions**
 >
-> TF's GDI and Nod hear TD's EVA on all nine voice lines, TS GDI hears Tiberian Sun's, and Allies and Soviets keep Red
-> Alert's. Each line's three recordings are generated at the same byte length, with their needles, so adding
-> another faction's voice is one more column in a build script. TF's end-of-game EVA lines ride the same route.
-> TF finds the cached copies by walking the sample cache, and scans the heap only when the walk can't be used.
+> TF's GDI and Nod hear TD's EVA on all nine voice lines, TS GDI hears Tiberian Sun's EVA, TS Nod hears CABAL, and
+> Allies and Soviets keep Red Alert's. Each line's recordings are generated at the same byte length, with their needles,
+> so adding another faction's voice is one more column in a build script. TF's end-of-game EVA lines ride the same
+> route. TF finds the cached copies by walking the sample cache, and scans the heap only when the walk can't be used.

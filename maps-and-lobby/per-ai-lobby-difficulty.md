@@ -63,25 +63,6 @@ The picks live only in `ClientG.exe`'s memory, where they last from the lobby in
 host runs the simulation (see [LAN games](../engine/lan-games.md)), and the host's launcher holds the whole
 lobby, so one read on the host covers every AI.
 
-## The fast read: the lobby managers
-
-On ClientG 1.153 the live records can be read straight from the launcher's lobby managers, with no scan. Check the
-build first (see
-[When a fixed address beats a scan](../clientg-ram/repointing-atlas-regions.md#when-a-fixed-address-beats-a-scan)).
-
-| Lobby | Manager pointer | Player vector (begin, end) | Other |
-|---|---|---|---|
-| Skirmish | `0x1FA5A6C` | manager `+0x4C` | |
-| LAN | `0x1FA8874` | manager `+0x1F0` | lobby state at `+0x224`: 3 while this machine hosts |
-
-Each vector holds every player's record (below), in slot order. Take it only when it holds exactly this match's
-player count, every AI record passes the validation in step 4 of the method, and every other record is a human's.
-When the two managers both qualify and disagree, or either fails, scan instead.
-
-The skirmish vector empties about four seconds after a match launches, so read it at match start. A read in the
-lobby-to-match handover catches it; a retry seconds later usually finds it gone, and scans. Because it reads the
-live vector itself, this read never sees a stale copy.
-
 ## The method
 
 1. **Find ClientG** by its executable name, `ClientG.exe`, with `CreateToolhelp32Snapshot`, and open it with
@@ -112,11 +93,30 @@ match launches, and a scan inside that window can find nothing, or a half-writte
 Medium, Hard, Medium lobby came back Easy, Medium, Medium, Medium. Solo skirmish hits this too, from the second
 match of a session. Require two reads that agree before trusting a late one.
 
+## The fast read: the lobby managers
+
+On ClientG 1.153 the live records can be read straight from the launcher's lobby managers, with no scan. Check the
+build first (see
+[When a fixed address beats a scan](../clientg-ram/repointing-atlas-regions.md#when-a-fixed-address-beats-a-scan)).
+
+| Lobby | Manager pointer | Player vector (begin, end) | Other |
+|---|---|---|---|
+| Skirmish | `0x1FA5A6C` | manager `+0x4C` | |
+| LAN | `0x1FA8874` | manager `+0x1F0` | lobby state at `+0x224`: 3 while this machine hosts |
+
+Each vector holds every player's record (below), in slot order. Take it only when it holds exactly this match's
+player count, every AI record passes the validation in step 4 of the method, and every other record is a human's.
+A manager that fails is skipped. When neither qualifies, or both do and disagree, scan instead.
+
+The skirmish vector empties about four seconds after a match launches, so read it at match start. A read in the
+lobby-to-match handover catches it; a retry seconds later usually finds it gone, and scans. Because it reads the
+live vector itself, this read never sees a stale copy.
+
 ## The record
 
 | Offset | Field | Values |
 |---|---|---|
-| `0x00` | Slot name | `AIPLAYERn`, null-terminated, where n is the AI's slot. A human player's record never carries an `AIPLAYERn` name, and reads a difficulty of 0. |
+| `0x00` | Slot name | `AIPLAYERn`, null-terminated (n as in step 3 of the method). A human seated between AIs leaves a gap in the numbers. A human player's record never carries an `AIPLAYERn` name, and reads a difficulty of 0. |
 | `0x50` | Team | 0 to 7, or 8 for a random team. Zero-based, so check its range only, never treat it as a slot number. |
 | `0x54` | Country (`ActLike`) | Red Alert's `HousesType` + 2, so 2 to 9, or 42 for a random pick |
 | `0x5C` | AI flag (byte) | 0 in a human's record |

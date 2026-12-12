@@ -4,7 +4,7 @@ description: Red Alert's houses are a fixed enum, so a new playable side rides o
 tags: [engine, factions, houses, lobby, dll]
 holds_for: Steam build 21590013
 status: verified
-unproven: [whether a genuinely new HousesType value could be made to work end to end; nobody has built one]
+unproven: [whether a genuinely new HousesType value could be made to work end to end; nobody has built one, new texture sets for a scene's existing tabs, cameo frame and power rail (only a new button's set is proven)]
 ---
 
 > [!NOTE]
@@ -78,8 +78,9 @@ The lobby row itself is the launcher's, and it's data in `CONFIG.MEG` (see
   scene, so every widget the launcher binds by name still works, and point its quads at loose textures of your own:
   each quad names its texture. In a replacement `CONFIG.MEG`, keep the new name as long as the one it replaces, so
   `FACTIONS.XML` keeps its size. Buttons, tabs, the cameo frame and the power rail draw from texture sets that
-  every scene shares (see [BUI screens](../front-end/bui-screens.md#traps)); restyling those per faction takes sets
-  of its own, as [a new HUD button](../clientg-ram/in-match-hud-buttons.md) adds.
+  every scene shares (see [BUI screens](../front-end/bui-screens.md#traps)). Restyling those per faction takes
+  either sets of its own, as [a new HUD button](../clientg-ram/in-match-hud-buttons.md) adds (unproven for these
+  pieces), or [re-pointing their atlas regions](../clientg-ram/repointing-atlas-regions.md).
 
 ## What the launcher still keys by side
 
@@ -144,8 +145,8 @@ launcher built it when they differ: a different client puts this code elsewhere.
 - **Refilling the list** was played in skirmish on the Steam Deck: Allies, moved to the third row, started its match
   as Allies.
 - **A scene of the faction's own:** TF's two Tiberian Sun sides each load a scene under a new name, TD's scene with
-  three panels retextured. Both drew their own panels under Proton on Linux, and building from the sidebar, Sell
-  and the tabs worked.
+  three panels retextured. Both drew their own panels under Proton on Linux; on TS GDI's, building from the
+  sidebar, Sell and the tabs worked.
 - Observed only: the picker's fixed order and the two boot crashes.
 
 > [!TIP]

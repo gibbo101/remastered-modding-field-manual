@@ -172,9 +172,10 @@ why per-faction crests come from [re-pointing records in memory](../clientg-ram/
 > [!TIP]
 > **In Tiberian Factions**
 >
-> TF restyles Red Alert's main menu in steel and green, reorders its buttons, and clones Exit Game's button three
-> times for its own menu entries. Its lobbies, dialogs and loading screen are restyled the same way. GDI and Nod
-> get TD's whole HUD scene through `FACTIONS.XML`, and Tiberian Sun's GDI and Nod a scene each of their own. TF's repository also has a step-by-step
+> TF restyles Red Alert's main menu in steel and green, reorders its buttons, and clones Exit Game's button three times
+> for its own menu entries. Its lobbies, dialogs and loading screen are restyled the same way. GDI and Nod get TD's
+> whole HUD scene through `FACTIONS.XML`, and Tiberian Sun's GDI and Nod a scene each of their own. TF's repository also
+> has a step-by-step
 > [main-menu restyle guide](https://github.com/gibbo101/cnc-ra-tiberian-factions/blob/main/docs/main-menu-restyle-guide.md)
 > with its scripts.
 >

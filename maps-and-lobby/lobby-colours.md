@@ -6,7 +6,7 @@ holds_for: Steam build 21590013
 clientg_version: 1.153 (745903)
 clientg_sha256: d405ed389548be51c67740bb6309de10a5f02bdfc86324a10c9ad3b663c08897
 status: verified
-unproven: [the patch in online play built on the LAN lobby (the same handler serves it; only a LAN game was tested with the patch), the set-others lobby flag with the patch (read from the code, not played)]
+unproven: [the patch in online play built on the LAN lobby (the same handler serves it; only a LAN game was tested with the patch), the patch with the +0x274 lobby flag clear (read from the code, not played)]
 ---
 
 > [!NOTE]
@@ -44,13 +44,15 @@ no multiplayer, doesn't need this page.
   the lobby unchanged, and the pick reverts on every screen. Since the host must hear its own requests, online play
   has to loop its broadcasts back to it (see the Traps on
   [Online play for a mod](../engine/online-play-for-a-mod.md#traps)).
-- **The message.** A 91-byte datagram whose payload is a bitstream read least significant bit first. The host's,
-  the requester's and the target's Steam IDs start at bits 499, 563 and 627, then the colour: 0 to 7, for yellow,
+- **The message.** A 91-byte datagram carrying a bitstream read least significant bit first. Counted from the
+  datagram's first bit, the host's, the requester's and the target's Steam IDs start at bits 499, 563 and 627, then
+  the colour: 0 to 7, for yellow,
   cyan, red, green, orange, blue, purple and pink. The target is the player whose colour changes, normally the
   requester.
-- **The rule.** `LANMultiplayerManagerClass`'s handler (`0x79CFD0`) gives a free colour to anyone. A colour another
-  player holds swaps with its holder only when the requester is the host: the holder takes the target's old colour.
-  A lobby flag letting players set others' colours is checked first.
+- **The rule.** `LANMultiplayerManagerClass`'s handler (`0x79CFD0`) first refuses a non-host's request to change
+  another player's colour while a lobby flag (the manager's byte at `+0x274`) is set. A free colour then goes to the
+  target. A colour another player holds swaps with its holder only when the requester is the host: the holder takes
+  the target's old colour.
 - **The player entries** are the lobby records described on
   [Per-AI lobby difficulty](per-ai-lobby-difficulty.md): 168 bytes each, colour at `+0x68`, the AI flag at `+0x5C`.
 
@@ -59,7 +61,7 @@ no multiplayer, doesn't need this page.
 At `0x79D0F8` the handler has found that another player holds the colour. `ecx` points at the holder's colour field
 (`+0x68` of its record), `edx` at the target's record, and `ebx` is free. The stock bytes refuse unless the
 requester is the host, then write the target's colour into the holder's record and carry on at `0x79D11B`, where the
-launcher's own code sets the target's colour, broadcasts the lobby and resets the ready marks.
+launcher's own code sets the target's colour and broadcasts the lobby.
 
 The patch swaps when the holder is an AI, and otherwise keeps the host test, so another human's colour stays
 refused:
@@ -98,10 +100,12 @@ games, and online play built on the LAN lobby, never use it.
 - **The patch:** a LAN game under Proton on Linux, with a Steam Deck joining. The joiner took an AI's cyan and the
   two swapped, holding on both screens; the joiner's pick of the host's yellow was refused, with its request logged
   on the joiner's machine.
+- **Unproven:** the patch in online play built on the LAN lobby (the same handler serves it, but only a LAN game was
+  played with the patch), and the patch with the lobby flag above clear (read from the code, not played).
 
 > [!TIP]
 > **In Tiberian Factions**
 >
-> TF patches the check on every machine when the launcher loads its DLL. In a LAN or Tiberian Factions Online lobby a
-> joiner takes an AI's colour and the two swap; another player's colour is refused, as in the base game. TF treats
+> TF patches the check on every machine when the launcher loads its DLL. In a LAN lobby a joiner takes an AI's colour
+> and the two swap; another player's colour is refused, as in the base game. TF treats
 > it as a fix, so there's no setting for it.
