@@ -73,6 +73,13 @@ The lobby row itself is the launcher's, and it's data in `CONFIG.MEG` (see
 - **The HUD scene:** each faction entry in `FACTIONS.XML` names both TD's scene (`Art/GUI/Tactical_UI.bui`, in
   `TopLevelGUIList`) and Red Alert's (`Art/GUI/RA_Tactical_UI.bui`, in `TopLevelGUIListAlt`). Red Alert reads
   the alternate list, so swapping the two in a faction's entry gives that faction TD's whole sidebar.
+- **A scene of the faction's own:** the alternate list can name a new scene too. A loose `.BUI` under a new name
+  (`Art/GUI/TS_Tactical.bui`, shipped as `Data/ART/GUI/TS_TACTICAL.BUI`) loads like a stock one. Start from TD's
+  scene, so every widget the launcher binds by name still works, and point its quads at loose textures of your own:
+  each quad names its texture. In a replacement `CONFIG.MEG`, keep the new name as long as the one it replaces, so
+  `FACTIONS.XML` keeps its size. Buttons, tabs, the cameo frame and the power rail draw from texture sets that
+  every scene shares (see [BUI screens](../front-end/bui-screens.md#traps)); restyling those per faction takes sets
+  of its own, as [a new HUD button](../clientg-ram/in-match-hud-buttons.md) adds.
 
 ## What the launcher still keys by side
 
@@ -136,16 +143,20 @@ launcher built it when they differ: a different client puts this code elsewhere.
   Deck.
 - **Refilling the list** was played in skirmish on the Steam Deck: Allies, moved to the third row, started its match
   as Allies.
+- **A scene of the faction's own:** TF's two Tiberian Sun sides each load a scene under a new name, TD's scene with
+  three panels retextured. Both drew their own panels under Proton on Linux, and building from the sidebar, Sell
+  and the tabs worked.
 - Observed only: the picker's fixed order and the two boot crashes.
 
 > [!TIP]
 > **In Tiberian Factions**
 >
-> TF plays five factions on the countries: Spain is TD's GDI and Greece TD's Nod (both remapped), Germany is
-> Tiberian Sun's GDI (decoupled), England stays Allied and the USSR Soviet. Its picker lists each once: GDI, Nod,
-> Allies, Soviet, then Tiberian Sun's GDI while its HD pack is loaded, and Random. Ukraine, France and Turkey stay
-> in the data, unlisted, and they're where TF's next factions go: more are on the way. GDI, Nod and TS GDI load
-> TD's sidebar scene.
+> TF plays six factions on the countries: Spain is TD's GDI and Greece TD's Nod (both remapped), Germany is
+> Tiberian Sun's GDI and France Tiberian Sun's Nod (both decoupled), England stays Allied and the USSR Soviet. Its
+> picker lists each once: GDI, Nod, Allies, Soviet, then Tiberian Sun's GDI and Nod while the HD pack is loaded,
+> and Random. Ukraine and Turkey stay in the data, unlisted, and they're where TF's next factions go. GDI and Nod
+> load TD's sidebar scene; TS GDI and TS Nod each load a scene of their own, TD's layout on Tiberian Sun's
+> sidebar art.
 >
 > ![The lobby faction picker](img/lobby-faction-picker.jpg)
 >

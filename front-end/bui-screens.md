@@ -31,7 +31,8 @@ Every screen is a `.BUI` file under `DATA\ART\GUI\` in `CONFIG.MEG` (207 of them
 
 **Which screen opens is data.** Each faction in `FACTIONS.XML` lists screens by key in `GUIFileNames`, as
 `RA/<name>` (for example `DialogBox` → `RA/RA_DialogBox_Allied`), and names its HUD scenes. Pointing a key at
-TD's screen name swaps in TD's whole screen. For the HUD, see [Adding a faction](../engine/adding-a-faction.md).
+TD's screen name swaps in TD's whole screen. For the HUD, see [Adding a faction](../engine/adding-a-faction.md), which
+also covers a HUD scene of a faction's own, shipped loose under a new name.
 Red Alert's front-end screens (the lobbies, the multiplayer and quick-match screens and the rest) are listed only in
 `Faction5`'s entry, the USSR's. The other Red Alert countries list just their dialog boxes, so `Faction5` is the
 entry to edit for the front end.
@@ -158,7 +159,7 @@ why per-faction crests come from [re-pointing records in memory](../clientg-ram/
 - **The tags:** read in the stock main menu (`Button_Exit`'s rect `02 10` sits before its name, with values in 0 to
   1), and used by TF's menu, lobby, dialog, loading-screen and HUD edits.
 - **Screens by `FACTIONS.XML`:** the stock file's `GUIFileNames` entries, and TF, which swaps its lobbies,
-  LAN screens and HUD to TD's.
+  LAN screens and HUD to TD's, and loads two HUD scenes of its own under new names.
 - **Cloned widgets:** TF's main menu carries cloned buttons, and a HUD test with inserted widgets drew
   normally.
 - **Menu art:** the stock `RA_MAINMENUBG_02.DDS` read from `TEXTURES_SRGB.MEG` for this page (no mip count, its
@@ -172,8 +173,8 @@ why per-faction crests come from [re-pointing records in memory](../clientg-ram/
 > **In Tiberian Factions**
 >
 > TF restyles Red Alert's main menu in steel and green, reorders its buttons, and clones Exit Game's button three
-> times for its own menu entries. Its lobbies, dialogs and loading screen are restyled the same way, and GDI, Nod
-> and Tiberian Sun's GDI get TD's whole HUD scene through `FACTIONS.XML`. TF's repository also has a step-by-step
+> times for its own menu entries. Its lobbies, dialogs and loading screen are restyled the same way. GDI and Nod
+> get TD's whole HUD scene through `FACTIONS.XML`, and Tiberian Sun's GDI and Nod a scene each of their own. TF's repository also has a step-by-step
 > [main-menu restyle guide](https://github.com/gibbo101/cnc-ra-tiberian-factions/blob/main/docs/main-menu-restyle-guide.md)
 > with its scripts.
 >

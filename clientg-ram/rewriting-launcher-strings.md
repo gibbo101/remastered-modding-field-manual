@@ -108,8 +108,8 @@ search `ClientG.exe`'s strings for the name family.**
 > [!TIP]
 > **In Tiberian Factions**
 >
-> GDI, Nod and Tiberian Sun's GDI play on TD's sidebar scene. At each match start TF rewrites the four tab
-> prefixes to TD's for those factions and back to Red Alert's for Allied and Soviet players, in the same pass that
+> GDI and Nod play on TD's sidebar scene, and Tiberian Sun's GDI and Nod on scenes copied from it. At each match
+> start TF rewrites the four tab prefixes to TD's for those factions and back to Red Alert's for Allied and Soviet players, in the same pass that
 > sets the radar crest.
 >
 > ![TD's tab icons on a TS GDI sidebar](img/gdi-td-tab-icons.jpg)
