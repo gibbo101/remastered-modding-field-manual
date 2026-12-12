@@ -1,6 +1,6 @@
 ---
 title: Per-AI lobby difficulty
-description: The launcher never tells the DLL each skirmish AI's difficulty, so read it from ClientG's lobby records in memory, by signature rather than fixed address; the record layout, how to tell the live array from stale copies, and the vector that points at the live one. Credit to DontCryJustDie for much of the layout.
+description: The launcher never tells the DLL each skirmish AI's difficulty, so read it from ClientG's lobby records in memory, straight from the lobby managers on ClientG 1.153 or by a signature scan; the record layout, humans seated between AIs, how to tell the live array from stale copies, and the vector that points at the live one. Credit to DontCryJustDie for much of the layout.
 tags: [lobby, skirmish, ai, difficulty, clientg, ram-read, advanced]
 holds_for: Steam build 21590013
 clientg_version: 1.153 (745903)
@@ -30,8 +30,9 @@ already offers it, in the same lobby, every match, with no file to find and edit
 > - **Verified against:** `ClientG.exe` version 1.153 (745903), SHA-256
 >   `d405ed389548be51c67740bb6309de10a5f02bdfc86324a10c9ad3b663c08897` (Steam build 21590013).
 > - **What it depends on:** the lobby record's layout below (its 168-byte stride and field offsets), and the
->   launcher keeping the array in private read-write heap. The addresses change on every run, so nothing here uses
->   one: the scan finds the records by their content.
+>   launcher keeping the array in private read-write heap. Heap addresses change on every run, so the scan uses
+>   none: it finds the records by their content. The faster manager read uses two fixed addresses of this build,
+>   after checking the build.
 > - **How it fails if the client changes:** done as below, no candidate validates, the read returns nothing, and
 >   the AIs fall back to your default difficulty. A changed client can make the read fail, but it can't make it
 >   pick a wrong value, as long as every candidate must match facts the DLL already knows.
@@ -62,6 +63,25 @@ The picks live only in `ClientG.exe`'s memory, where they last from the lobby in
 host runs the simulation (see [LAN games](../engine/lan-games.md)), and the host's launcher holds the whole
 lobby, so one read on the host covers every AI.
 
+## The fast read: the lobby managers
+
+On ClientG 1.153 the live records can be read straight from the launcher's lobby managers, with no scan. Check the
+build first (see
+[When a fixed address beats a scan](../clientg-ram/repointing-atlas-regions.md#when-a-fixed-address-beats-a-scan)).
+
+| Lobby | Manager pointer | Player vector (begin, end) | Other |
+|---|---|---|---|
+| Skirmish | `0x1FA5A6C` | manager `+0x4C` | |
+| LAN | `0x1FA8874` | manager `+0x1F0` | lobby state at `+0x224`: 3 while this machine hosts |
+
+Each vector holds every player's record (below), in slot order. Take it only when it holds exactly this match's
+player count, every AI record passes the validation in step 4 of the method, and every other record is a human's.
+When the two managers both qualify and disagree, or either fails, scan instead.
+
+The skirmish vector empties about four seconds after a match launches, so read it at match start. A read in the
+lobby-to-match handover catches it; a retry seconds later usually finds it gone, and scans. Because it reads the
+live vector itself, this read never sees a stale copy.
+
 ## The method
 
 1. **Find ClientG** by its executable name, `ClientG.exe`, with `CreateToolhelp32Snapshot`, and open it with
@@ -76,6 +96,10 @@ lobby, so one read on the host covers every AI.
    colour the DLL was given for that AI, and a country equal to that AI's country (see the fields below). A
    candidate must cover the whole AI roster. Other `AIPLAYER` strings turn up in memory (logs, render copies, a
    message block), and validation discards them.
+   **Step over humans seated between AIs.** The records are in slot order, so a human in a slot between two AIs
+   sits inside the AI run, and the AI names skip that slot's number (`AIPLAYER1`, `AIPLAYER3`). Take a record
+   as a human's when its difficulty is 0, its AI flag is clear, its team is in range and its colour is one the
+   DLL was given for a human and not already used by another record you stepped over. Stop at the first other record.
 5. **Map each record to its AI**, by the `AIPLAYERn` name, and set that AI's difficulty: 1 Easy, 2 Medium, 3 Hard.
    Capture which house each name went to while the houses are set up: by the time `CNC_Set_Difficulty` runs, the
    name is gone from the house. EA's `GlyphX_Assign_Houses` (`DLLInterface.cpp`) copies each player's name into
@@ -92,9 +116,10 @@ match of a session. Require two reads that agree before trusting a late one.
 
 | Offset | Field | Values |
 |---|---|---|
-| `0x00` | Slot name | `AIPLAYERn`, null-terminated. Human players' records come first, with an empty name and a difficulty of 0, so anchoring the search on `AIPLAYERn` skips them. |
+| `0x00` | Slot name | `AIPLAYERn`, null-terminated, where n is the AI's slot. A human player's record never carries an `AIPLAYERn` name, and reads a difficulty of 0. |
 | `0x50` | Team | 0 to 7, or 8 for a random team. Zero-based, so check its range only, never treat it as a slot number. |
 | `0x54` | Country (`ActLike`) | Red Alert's `HousesType` + 2, so 2 to 9, or 42 for a random pick |
+| `0x5C` | AI flag (byte) | 0 in a human's record |
 | `0x64` | **Difficulty** | 1 Easy, 2 Medium, 3 Hard |
 | `0x68` | Colour | 0 to 7, the lobby colour |
 | `0x70` (112) | Start position | 127 for random. **Unproven:** reported, not checked here. |
@@ -115,7 +140,8 @@ disagree on the one value you want. It's intermittent, depending on the session'
 
 Nothing inside the record tells them apart. What does is who points at them:
 
-1. **A vector at the array base.** Find the array's start (the first AI record minus 168 bytes per human player),
+1. **A vector at the array base.** Find the array's start (the first AI record minus 168 bytes for each human
+   record directly before it),
    then look for pointers to it. The live array is held by a `std::vector`: a pointer to the start, then one to
    its end, then one to its capacity, where (end − start) / 168 equals the number of players in the match. An
    array with a valid triple is the live one.
@@ -177,6 +203,13 @@ array in place.
   both scan sites, and full 168-byte dumps of stale and live records.
 - **Not yet seen:** the vector-triple step deciding a live ambiguous read. Every recorded case was settled by
   the later steps.
+- **Humans between AIs:** a LAN lobby with the joiner seated between AIs (host, Easy, Hard, Medium, Hard, joiner,
+  Medium) read `1 3 2 3 2` on the first scan, stepping over the joiner's record. Without the step-over, such a
+  lobby fails every read: the joiner's record breaks the AI run.
+- **The manager read:** the manager pointers and offsets found in `ClientG.exe`'s code and followed live under
+  Proton; the reader then took a skirmish (Medium, Easy) and a LAN lobby with the joiner between AIs (Easy,
+  joiner, Hard, Medium) straight from the managers, with no scan, at both match-start read sites. The four-second
+  emptying was timed live.
 
 **Credit:** **DontCryJustDie** worked out a large part of this. He pointed out that the per-AI difficulty only
 exists in the launcher and suggested reading it from there. He identified the colour, team, country and
@@ -187,5 +220,6 @@ a `std::vector` whose start pointer sits at the array base.
 > **In Tiberian Factions**
 >
 > TF's skirmish AIs play at the difficulty picked for each one in the lobby, in solo skirmish and in LAN games
-> hosted with the mod. The read runs at match start and retries up to four times, 90 frames apart. If it still
-> finds nothing, TF falls back to a difficulty file the player can set, then to Hard.
+> hosted with the mod, wherever the humans sit. The read runs at match start, straight from the lobby managers,
+> and scans only when that read can't be used. A failed read retries up to four times, 90 frames apart, off the
+> game thread. If it still finds nothing, TF falls back to a difficulty file the player can set, then to Hard.

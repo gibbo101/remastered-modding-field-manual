@@ -117,7 +117,8 @@ offset from such a page, check the SHA-256 of the user's `ClientG.exe` against i
   .BUI screens of both games.
 - [Per-AI lobby difficulty](maps-and-lobby/per-ai-lobby-difficulty.md): the launcher never sends per-AI skirmish
   difficulty to the DLL; read ClientG's AIPLAYERn records (stride 0xA8: team +0x50, ActLike +0x54, difficulty +0x64,
-  colour +0x68) and pick the live copy. Read-only. Fragile: one ClientG build; AI houses' IniName becomes 'Computer'
+  colour +0x68, AI flag +0x5C), stepping over humans seated between AIs, and pick the live copy; on ClientG 1.153
+  read the lobby managers' vectors (skirmish [0x1FA5A6C]+0x4C, LAN [0x1FA8874]+0x1F0) before scanning. Read-only. Fragile: one ClientG build; AI houses' IniName becomes 'Computer'
   before CNC_Set_Difficulty (1 in skirmish, -1 in LAN); what the settings file holds (tagged records, CASUAL label,
   match-start counter).
 - [A new resource on the official skirmish maps](maps-and-lobby/official-maps-with-tiberium.md): rewrite the 230
@@ -128,8 +129,9 @@ offset from such a page, check the SHA-256 of the user's `ClientG.exe` against i
 
 - [EVA voice lines the launcher plays](sound-and-music/launcher-eva-lines-by-faction.md): nine EVA voice lines are
   played by ClientG itself; write each faction's recording over the launcher's sample names at match start, and over
-  ClientG's cached copy (same-length payloads, whole-file compare before writing). Fragile: one ClientG build; Wine's
-  CopyFile leaves partial copies in freed heap.
+  ClientG's cached copy (same-length payloads, whole-file compare before writing), found by walking the 2D sample
+  cache ([0x1FA3FB0]+0xAC, list at +0x10) or by a heap scan. Fragile: one ClientG build; Wine's CopyFile leaves
+  partial copies in freed heap.
 - [Credit tick and radar sounds by faction](sound-and-music/credit-tick-and-radar-by-faction.md): the launcher
   plays both itself; silence its copy and fire the faction's sound from the DLL under new event names, per house.
 - [Music by faction, and the jukebox](sound-and-music/music-by-faction-and-the-jukebox.md): AUDIO_FACTIONS
@@ -143,7 +145,8 @@ offset from such a page, check the SHA-256 of the user's `ClientG.exe` against i
   the DLL interface, then ClientG memory, then code; the cut co-op campaign mode.
 - [Adding a faction](engine/adding-a-faction.md): houses are a fixed enum, so a new side rides one of the lobby's
   eight country rows, either remapped to HOUSE_GOOD/HOUSE_BAD or decoupled from its side mask; FACTIONS.XML's eleven
-  entries (Faction1 GDI _00, Faction2 Nod _01, Faction3-10 the countries _03-_10, no _02) and per-team UIColor.
+  entries (Faction1 GDI _00, Faction2 Nod _01, Faction3-10 the countries _03-_10, no _02) and per-team UIColor;
+  TopLevelGUIListAlt names TD's HUD scene or a loose one of the faction's own under a new name.
 - [LAN games](engine/lan-games.md): only the host runs the simulation and the DLL; PlayerPtr switches per player,
   sounds are addressed per house, DLL keyboard reads see the host only, and every player needs the same mods.
 - [Online play for a mod](engine/online-play-for-a-mod.md): the launcher's LAN game is plain UDP (lobby broadcasts
@@ -310,7 +313,8 @@ offset from such a page, check the SHA-256 of the user's `ClientG.exe` against i
 
 - [Re-pointing launcher UI art in memory](clientg-ram/repointing-atlas-regions.md): give a third faction or
   sub-faction its own radar crest and HUD logos by rewriting ClientG's cached atlas-region records. Fragile: verified
-  against one ClientG build only; why ptrace_scope doesn't block it under Proton.
+  against one ClientG build only; why ptrace_scope doesn't block it under Proton. ClientG has no ASLR (base
+  0x400000, PE stamp 0x6706BD87), so fixed pointers can replace a scan; the crest's drawn copies have none.
 - [Patching the launcher's code from your DLL](clientg-ram/patching-the-launchers-code.md): ClientG loads the mod's
   DLL at start-up for CNC_Version; DllMain there can pin the DLL and hook launcher functions on every machine.
   Compare stock bytes before every write. Fragile: one ClientG build only; ClientG has a fixed base (0x400000, no

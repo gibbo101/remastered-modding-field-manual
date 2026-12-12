@@ -1,6 +1,6 @@
 ---
 title: Re-pointing launcher UI art in memory
-description: Give a third faction or sub-faction its own radar crest, HUD logos or whole sidebar skin by rewriting ClientG's cached 16-byte atlas-region records, scanned safely off the game thread.
+description: Give a third faction or sub-faction its own radar crest, HUD logos or whole sidebar skin by rewriting ClientG's cached 16-byte atlas-region records, scanned safely off the game thread; and when a fixed address in ClientG can stand in for a scan, which the crest can't.
 tags: [clientg, ram-patch, ui-atlas, advanced]
 holds_for: Steam build 21590013
 clientg_version: 1.153 (745903)
@@ -32,11 +32,11 @@ Allies' away.
 Sub-factions hit the same wall. England, France and Germany all draw the one Allied crest, so giving each country
 its own logo also means re-pointing, by the local player's country.
 
-**Unique sidebars are the same method at a larger scale.** First check whether you need it at all. If TD's
-sidebar will do, that's data: each faction in `FACTIONS.XML` names both TD's HUD scene and Red Alert's, and
-swapping them gives that faction TD's whole sidebar (see [Adding a faction](../engine/adding-a-faction.md)). Only a
-sidebar of your own, or Red Alert's restyled per faction, needs re-pointing. See
-[Re-skinning the whole sidebar](#re-skinning-the-whole-sidebar) below.
+**Unique sidebars are the same method at a larger scale.** First check whether you need it at all. A sidebar per
+faction is mostly data: each faction in `FACTIONS.XML` names its HUD scene, which can be TD's or a loose scene of
+your own with its own textures (see [Adding a faction](../engine/adding-a-faction.md)). Re-pointing is for what a
+scene can't change: art the launcher picks by Red Alert side, and pieces drawn from texture sets every scene shares.
+See [Re-skinning the whole sidebar](#re-skinning-the-whole-sidebar) below.
 
 > [!WARNING]
 > **Fragile: this patches the running launcher's memory.**
@@ -114,6 +114,32 @@ Example: the Allied radar crest, region `x=5698, y=1706, w=794, h=713`, is the r
 5. **Re-check the known addresses cheaply.** Every few frames, read just those 16 bytes back and re-point them if
    the client has rewritten them. That costs nothing next to a scan.
 
+## When a fixed address beats a scan
+
+A scan is slow because it reads everything. Some of what ClientG keeps can be reached from a fixed address instead,
+in a few reads of a few bytes each:
+
+- **ClientG has no address randomisation.** Its PE header doesn't set `IMAGE_DLLCHARACTERISTICS_DYNAMIC_BASE`, so
+  the image always loads at its preferred base, `0x400000`, and its static data sits at the same addresses every run.
+- **Its managers are created once.** Each is made on first use and its pointer stored in a static, where it stays
+  for the life of the process. Read the static, then follow fixed offsets to the data.
+- **Check the build before using any address.** Read the running image's PE timestamp: the PE header's offset at
+  `0x40003C`, then the four bytes 8 past `0x400000` plus that offset. Use the addresses only when it reads
+  `0x6706BD87`, ClientG 1.153 (745903)'s, and scan on any other value.
+- **Validate what you read** as strictly as a scan's hit, and fall back to the scan when it fails. Read only, and a
+  bad pointer costs a failed read, not a crash.
+
+Routes known on this build: the lobby's player records
+([Per-AI lobby difficulty](../maps-and-lobby/per-ai-lobby-difficulty.md)) and the 2D sample cache
+([EVA voice lines the launcher plays](../sound-and-music/launcher-eva-lines-by-faction.md)).
+
+**The crest has no such route.** ClientG keeps a GUI texture map (pointer at `0x1FA3FB8`; an `unordered_map` with
+its list sentinel at `+0x128` and its size at `+0x12C`; each node's key a lower-case `.tga` name at `+8`, its four
+floats at `+0x28`). It holds a record for the crest, but the HUD doesn't draw from it. The HUD draws from copies its
+components make for each match, inside heap objects of their own. Writing the map's record changed nothing on screen,
+even before the match. A pointer search three levels out from the static data that holds the manager pointers, at
+offsets up to `0x200`, found no path to the drawn copies. So the crest is found by the scan above.
+
 ## What decides the timing
 
 - **The pixels never come back to RAM.** After launch the atlas pixels live only on the GPU. A 1.7 GB read of
@@ -169,7 +195,12 @@ same read. Without the container, the loop is untested.
 
 Every finding here was made with that loop against the running client, before any DLL code was written.
 Tiberian Factions' patch was then checked for each side in skirmish, under Proton on Linux and on the Steam Deck, and
-across a LAN game with a joiner.
+across a LAN game with a joiner. The whole-sidebar re-skin: 54 region pairs, each Red Alert piece pointed at its TD
+counterpart, checked in play for all four of TF's factions of the time.
+Fixed addresses: `ClientG.exe`'s PE header read for this page (image base `0x400000`, `DllCharacteristics`
+`0x8100`, no `DYNAMIC_BASE`, timestamp `0x6706BD87`). The crest test, live under Proton: the drawn copies found by
+the scan, the texture map's record written before and during a match with no change on screen, and the pointer
+search run over the running client.
 `ptrace_scope`: Wine's `server/ptrace.c` (`read_process_memory` and `write_process_memory` try
 `process_vm_readv`/`process_vm_writev`, then `PTRACE_ATTACH` with `/proc/<pid>/mem`) and `dlls/ntdll/unix/server.c`
 (`prctl(PR_SET_PTRACER, server_pid)` in `server_init_process`, commented "work around Ubuntu's ptrace breakage");
@@ -184,9 +215,8 @@ container's, mapped to the same user) and the shell and the Steam client in the 
 > TF's radar crest follows the picked faction: TD's eagle for GDI, the scorpion for Nod, a Tiberian Sun crest for
 > TS GDI. Both TD logos are already in the stock atlas as regions Red Alert never draws, so re-pointing the crest
 > records costs no new art. The same patch re-points the small Allied and Soviet logos the waypoint and rally
-> markers use. For a while TF also re-skinned Red Alert's whole sidebar for GDI and Nod this way: 54 region pairs,
-> each Red Alert piece pointed at its TD counterpart, checked for all four factions. It retired that the day
-> GDI and Nod switched to TD's own HUD scene in `FACTIONS.XML`, which did the same job as data. To reach LAN joiners too, TF relies on ClientG loading the mod's DLL briefly at its own start-up on
+> markers use. GDI and Nod get their sidebars as data, from TD's HUD scene in `FACTIONS.XML`, and Tiberian Sun's
+> sides from scenes of their own. To reach LAN joiners too, TF relies on ClientG loading the mod's DLL briefly at its own start-up on
 > every machine. A hook installed during that load lets each player's launcher run the patch for itself. See
 > [Patching the launcher's code from your DLL](patching-the-launchers-code.md).
 >

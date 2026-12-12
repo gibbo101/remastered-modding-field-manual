@@ -1,6 +1,6 @@
 ---
 title: EVA voice lines the launcher plays
-description: Nine EVA voice lines (mission won and lost, battle control terminated, cannot deploy, low power and others) are played by the launcher itself, never by the DLL. Give each faction its own voice by writing its recording over the launcher's sample names at match start, and over ClientG's cached copy for a switch within one session.
+description: Nine EVA voice lines (mission won and lost, battle control terminated, cannot deploy, low power and others) are played by the launcher itself, never by the DLL. Give each faction its own voice by writing its recording over the launcher's sample names at match start, and over ClientG's cached copy for a switch within one session, found through the launcher's sample cache or by a heap scan.
 tags: [audio, eva, clientg, ram-patch, factions, advanced]
 holds_for: Steam build 21590013
 clientg_version: 1.153 (745903)
@@ -28,12 +28,13 @@ happy for every faction to share Red Alert's EVA on those nine voice lines, does
 > - **Verified against:** `ClientG.exe` version 1.153 (745903), 34,797,928 bytes, SHA-256
 >   `d405ed389548be51c67740bb6309de10a5f02bdfc86324a10c9ad3b663c08897` (Steam build 21590013).
 > - **What it depends on:** the launcher caching each sample as the whole WAV file's bytes, in private read-write
->   heap. No addresses are hardcoded: the patch finds each copy by its content.
+>   heap. The scan finds each copy by its content, with no fixed address. The faster cache walk uses this build's
+>   fixed addresses, and only after checking the build (see Part two).
 > - **How it fails if the client changes:** if the cache format changes, no copy matches, nothing is written, and
 >   only the in-session switch is lost (part one still works). A write is only safe on a whole, exact match. A
 >   partial match is how this patch once crashed the launcher (see Traps).
 > - **Rules:** never write on a partial match, and keep scans few. This one runs once per match, while the match
->   loads. The fuller scanning rules are on
+>   loads, and off the game thread. The fuller scanning rules are on
 >   [Re-pointing launcher UI art in memory](../clientg-ram/repointing-atlas-regions.md).
 
 **Holds for:** the client in the box above. EA has stopped patching the game and archived the source in January
@@ -93,6 +94,25 @@ file**, header included, as raw MS-ADPCM bytes in read-write memory. So:
    is the other faction's recording. This compare is what keeps the write safe, since the needle alone also
    matches stale buffers (see Traps).
 
+### Faster: walk the sample cache
+
+On ClientG 1.153 the cached copies can be read from the launcher's own sample cache, a few dozen entries, instead
+of scanning hundreds of MB of heap. Check the build first (see
+[When a fixed address beats a scan](../clientg-ram/repointing-atlas-regions.md#when-a-fixed-address-beats-a-scan)).
+
+1. **The audio manager** is the pointer at `0x1FA3FB0`. Its 2D sample cache is the pointer at `+0xAC`.
+2. **The cache's entries** are a linked list: its sentinel node's address at cache `+0x10`, the entry count at
+   `+0x14`. Each node holds the next node at `+0`, the sample's name as a `std::string` at `+8`
+   (`EN-US\RAR_SFX_EVA_BCT1_EN-US.WAV`), and at `+0x20` a pointer to an entry whose first two fields are the
+   cached WAV's address and its size in bytes.
+3. **For each entry,** check the needles at their offsets in that WAV, then make the same whole-recording compare
+   before writing.
+4. **Fall back to the scan** when the build doesn't match, or the list doesn't lead back to its sentinel within the
+   count.
+
+The cache holds only the copies the launcher is using. Evicted copies sit in freed heap that the list no longer
+reaches, and the walk leaves them alone. The two 3D caches beside it (`+0x104` and `+0x154`) were empty in play.
+
 ## Traps
 
 - **Never write on a needle match alone.** The needle also turns up in freed and partly reused heap buffers that
@@ -126,6 +146,9 @@ file**, header included, as raw MS-ADPCM bytes in read-write memory. So:
 - **The cache and the overwrite:** a probe found each cached sample as raw file bytes in read-write memory. TF's
   patch switched all the lines tested, in both directions within one session, with no crash. Tested under
   Proton on Linux and on the Steam Deck.
+- **The cache walk:** the chain followed live under Proton, its entries listing the samples played so far. A TD
+  match then a Tiberian Sun match in one session: the walk read seven entries, replaced the cached battle control
+  terminated line with TS's recording, and the bytes in the cache matched TS's file. The heap scan didn't run.
 - **Where the stale copies come from:** Wine's `copy_file` (`dlls/kernelbase/file.c`, behind `CopyFileW`,
   `CopyFileExW` and `CopyFile2`) takes its 65,536-byte buffer with `HeapAlloc(GetProcessHeap(), 0, …)` and returns
   it with `HeapFree` uncleared; TF copies each recording with `CopyFileA` at match start from a thread inside the launcher, and
@@ -140,3 +163,4 @@ file**, header included, as raw MS-ADPCM bytes in read-write memory. So:
 > TF's GDI and Nod hear TD's EVA on all nine voice lines, TS GDI hears Tiberian Sun's, and Allies and Soviets keep Red
 > Alert's. Each line's three recordings are generated at the same byte length, with their needles, so adding
 > another faction's voice is one more column in a build script. TF's end-of-game EVA lines ride the same route.
+> TF finds the cached copies by walking the sample cache, and scans the heap only when the walk can't be used.
