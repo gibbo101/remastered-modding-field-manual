@@ -137,9 +137,12 @@ wrong for every other. Build it from short straight pieces instead.
   piece has to start exactly where the last one ended. Where two pieces overlap, the ring shows a bright spot.
 - **Shape it the way the game measures.** A weapon's reach is the octagon `Distance` measures (the longer axis plus
   half the shorter), so its ring has corners at (3m, 0) and (2m, 2m) and is laid in (1, 2) steps. A field or sensor
-  that measures true distance gets a circle: one eighth laid in a few steps, mirrored eight ways.
+  that measures true distance gets a circle: one eighth laid in a few steps, mirrored eight ways. Red Alert's Gap
+  Generator jams every cell within that octagon (`Jam_From`), so its ring is one too.
 - **Centre a weapon's ring on its fire point.** `In_Range` measures from the fire point, out to the weapon's range
   plus its `PrimaryOffset`. A ring round the building's centre sits off from where the tower really reaches.
+- **Centre a reach measured from a cell on that cell.** The Gap Generator jams from `Coord_Cell(Center_Coord())`,
+  the centre of the cell it stands on, which for a 1x2 building is half a cell below its middle.
 - **Make each piece its own object entry.** Export it carried by the building, unselectable, with `VisibleFlags` set
   to the owner's bit so only the owner sees it, and a `SortOrder` above the layer's objects. It takes no extra shape
   numbers, so the only limit is how many shapes one frame can hold. Keep to a few hundred: EA's rally-line code
@@ -153,6 +156,15 @@ is exact. Use the same measure as the ring's shape: `max + min / 2` against the 
 against the reach squared for a circle. The steps left over form stretches; lay each stretch with the fewest
 pieces, longest first. Overlapping rings then read as one boundary, the ground every one of those towers covers,
 and the pieces skipped inside are pieces saved from the frame's budget.
+
+**Round a building being placed.** Placing never reaches the simulation: the DLL hears nothing until the click, so
+each launcher has to report it. In a hook on the launcher's cursor update, read the input mode (`0x20F1C90`, 1 while
+placing) and the ghost's top-left cell from the placement view (call `0x70C680`, cdecl, no arguments; x at `+0x664`,
+y at `+0x668`). Send them to the host on one of EA's mod commands (see
+[Mod hotkey commands](../launcher-data/mod-hotkey-commands.md)), with a marker value no key press sends, and only
+when they change. The cell counts from the visible map's corner with its one-cell border, the same cell the place
+click sends, so the host finds the plot as `DLLExportClass::Place` does and draws that building's ring there for
+that player only.
 
 > ![Two overlapping range rings drawn as one outline](img/range-rings-outer-outline.jpg)
 >
@@ -213,6 +225,8 @@ line's colour. TD's Obelisk never hits this: its `LineMaxFrames` is 5. Lines can
 - **Observed only, not read from code:** the 128-shape limit on second draws, the ignored rotation, the alpha
   cutoff, the white box, the green placeholder and the squares at frame 5. Each was seen in play and worked around.
   The cause behind each one is inside the launcher.
+- **The placing report:** the ghost's cell read on every cursor update, and the ring followed the ghost cell for
+  cell, in skirmish on Linux under Proton.
 - **The range ring:** drawn in play round towers, fields and a building being placed, seen by its owner only and
   in team colour; overlapping rings drew as one outline, in skirmish on Linux under Proton.
 - **The ignored rotation:** the DLL logged the `Rotation` it exported, and every form drew flat. An earlier test that

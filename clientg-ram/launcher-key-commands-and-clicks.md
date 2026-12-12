@@ -114,7 +114,7 @@ each superweapon that should act on one click (`BuildableType` the special type,
 `CNC_Handle_Sidebar_Request` as `START_CONSTRUCTION`, in every state, and the cameo keeps its tab, clock and
 "Ready" label.
 
-**The launcher's input mode** is a global at `0x20F1C90`: 0 idle, 4 aiming a superweapon, 5 placing a building.
+**The launcher's input mode** is a global at `0x20F1C90`: 0 idle, 1 placing a building, 4 aiming a superweapon.
 The function that opens the cursor (`0x1689200`) sets it, after storing the entry's type, ID, name and superweapon
 type for the map click to send. Its twin `0x1689130` sets it too: that one runs when the DLL asks for a target with
 `CALLBACK_EVENT_SPECIAL_WEAPON_TARGETTING`, which EA's Red Alert sends for the Chronosphere's second step (picking
