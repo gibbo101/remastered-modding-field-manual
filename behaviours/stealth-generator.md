@@ -146,10 +146,11 @@ so it holds for the one client build that page names.
 > [!TIP]
 > **In Tiberian Factions**
 >
-> Nod's Stealth Generator, behind the Temple of Nod, hides friendly buildings and units within 10 cells. Infantry,
-> ships and the Radar Jammer detect it within 3 cells, and its armed defences ambush. The generator stays visible as
-> a weak point, so its power cost was halved to 100 in exchange. The Nod AI builds one once it has the Temple.
-> Tiberian Sun Nod has its own, Tiberian Sun's Stealth Generator, which reaches 12 cells and cloaks itself, as in TS.
+> Nod's Stealth Generator, behind the Temple of Nod, hides friendly buildings and units around it. Infantry,
+> ships and the Radar Jammer detect it close up, and its armed defences ambush. The generator stays visible as
+> a weak point, and costs little power in exchange. The Nod AI builds one once it has the Temple.
+> Tiberian Sun Nod builds Tiberian Sun's Stealth Generator, which hides itself as well as the base, as in TS, and
+> its AI builds one too.
 >
 > ![A cloaked Nod base](img/stealth-generator-cloak.jpg)
 >
