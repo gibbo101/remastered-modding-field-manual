@@ -113,9 +113,9 @@ cloaked ones attackable through the copy (the cell carries the attack action), a
 > [!TIP]
 > **In Tiberian Factions**
 >
-> TS GDI's E.M. Pulse Cannon stuns for 30 seconds within 3 cells, and the Mobile EMP for 10 seconds within 3 cells.
-> TF picked 3 because it's what the pulse's ring covers on screen; TS's 11 swallowed a Red Alert base. The Mobile
-> Sensor Array shows cloaked and buried enemies to its owner with an EVA warning and a radar ping.
+> TS GDI's E.M. Pulse Cannon and the Mobile EMP stun everything close to where they land, the Cannon for longer.
+> TF shrank the blast to what the pulse's ring covers on screen, as TS's own radius swallowed a whole Red Alert base.
+> The Mobile Sensor Array shows cloaked and buried enemies to its owner with an EVA warning and a radar ping.
 >
 > ![An E.M. pulse stunning two walkers](img/emp-stun.jpg)
 >

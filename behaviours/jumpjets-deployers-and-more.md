@@ -101,4 +101,4 @@ TS's Disc Thrower throws a disc that bounces (`Bouncy=yes`; OpenTS's `bounce.cpp
 >
 > Four of TF's Jumpjet Infantry, ordered a long way across the map, take off by the barracks and fly over the TS GDI
 > base, past a power plant and over the radar and the trees, their shadows on the ground below. As in TS, a jumpjet
-> walks short trips and flies when the order is 12 cells or more away, across water, or a walk of over 15 steps.
+> walks short trips and flies longer ones, across water or round long detours.
