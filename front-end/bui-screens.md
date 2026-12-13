@@ -141,6 +141,10 @@ why per-faction crests come from [re-pointing records in memory](../clientg-ram/
   `ANIM_LOADTWIDDLE_RA.DDS` (TD's is `ANIM_LOADTWIDDLE.DDS`), a 1360 × 1360 uncompressed sheet holding a 4 × 4 grid
   of 340-pixel frames. Repaint the frames in place, in the same grid; its speed, about 24 frames a second, is
   observed, not traced.
+- **TD's sidebar scene places the build tabs and the credits text itself.** Edits to the `BuildTabButtons_Group`
+  and `Credits_Text` rects in a copy of `TACTICAL_UI.BUI` have no effect, while every other rect in it applies. To
+  move the tabs, move the widgets inside `UI_SIDEBAR_TAB_ENTRY.BUI`; to frame the credits, move your art to where
+  the number prints. Observed on the Steam Deck's 1280 × 800 screen; other resolutions are untested.
 
 ## How it was verified
 

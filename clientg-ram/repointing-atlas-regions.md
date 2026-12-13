@@ -156,6 +156,10 @@ found by the scan above.
 
 - **Patch every slot the launcher might draw.** Which slot a side draws is the launcher's choice, and it isn't
   always the obvious one. Point all candidate slots at the art you want, and whichever is drawn will be right.
+- **A faction on another side's sidebar needs all four radar logos.** Red Alert's sidebar scene draws the Allied
+  or Soviet logo for the country's side; TD's draws GDI's or Nod's. Once a player can put a faction on any scene
+  ([Letting the player pick each faction's sidebar](letting-players-pick-the-sidebar.md)), point all four at the
+  faction's own crest.
 - **Two slots aimed at one target can't be told apart on the way back.** If two slots both now hold the same rect,
   restoring them needs to know which was which. Add a per-slot nudge to `u0` (`slot * 1e-6`, about 0.007 px), so
   every written record stays unique and restores to its own stock rect.

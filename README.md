@@ -187,6 +187,8 @@ what it does with the technique.
   functions from the start-up load, safely, on every player's machine.
 - [Rewriting launcher strings in memory](clientg-ram/rewriting-launcher-strings.md): changing a name the
   launcher builds in code, with the sidebar tab icons as the example.
+- [Letting the player pick each faction's sidebar](clientg-ram/letting-players-pick-the-sidebar.md): a setting
+  that puts any faction on any side's sidebar, by rewriting the scene names the launcher loads.
 - [Launcher key commands and superweapon clicks](clientg-ram/launcher-key-commands-and-clicks.md): making the
   deploy, select-all and camera keys act on a mod's own types, and a superweapon fire on one click.
 - [In-match HUD buttons](clientg-ram/in-match-hud-buttons.md): a button of your own in the sidebar's Repair and

@@ -80,7 +80,9 @@ The lobby row itself is the launcher's, and it's data in `CONFIG.MEG` (see
   `FACTIONS.XML` keeps its size. Buttons, tabs, the cameo frame and the power rail draw from texture sets that
   every scene shares (see [BUI screens](../front-end/bui-screens.md#traps)). Restyling those per faction takes
   either sets of its own, as [a new HUD button](../clientg-ram/in-match-hud-buttons.md) adds (unproven for these
-  pieces), or [re-pointing their atlas regions](../clientg-ram/repointing-atlas-regions.md).
+  pieces), or [re-pointing their atlas regions](../clientg-ram/repointing-atlas-regions.md). To let the player
+  choose a faction's sidebar instead, see
+  [Letting the player pick each faction's sidebar](../clientg-ram/letting-players-pick-the-sidebar.md).
 
 ## What the launcher still keys by side
 
