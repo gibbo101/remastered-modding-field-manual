@@ -67,10 +67,10 @@ size and layout, and it replaces the stock one for everyone.
    thread freed the memory. For each four bytes equal to the vtable, check the object is still readable, then ask
    its size with `GetDesc`. The switch-on sheet is the only 3320 × 2880 texture. One scan took about 0.1 s and
    met about 36,000 vtable values.
-3. **Write on the UI thread.** The sheet is `B8G8R8A8_UNORM_SRGB`, default usage, one mip level, bound as a shader
-   resource, so it can be written in place. For each rectangle you change, copy the stock pixels into a texture of
-   your own with `CopySubresourceRegion`, then write yours with `UpdateSubresource`. Swap red and blue if your art is
-   RGBA.
+3. **Write on the UI thread.** The sheet is `B8G8R8A8_UNORM_SRGB`, one mip level, bound as a shader resource, and
+   created `IMMUTABLE`. Under Proton it is written in place; Windows' own Direct3D is untested. For each rectangle
+   you change, copy the stock pixels into a texture of your own with `CopySubresourceRegion`, then write yours with
+   `UpdateSubresource`. Swap red and blue if your art is RGBA.
 4. **Put it back for everyone else.** In the same session, a player of another faction gets the stock frames copied
    back from your texture.
 
@@ -82,6 +82,8 @@ The sheet is loaded by the time a match starts: a scan run then finds it, before
   same walk with `VirtualQuery` ran clean.
 - **Never scan on the game thread.** The scan reads hundreds of megabytes; run it on a worker thread and do only
   the write on the UI thread. The write needs the immediate context, which isn't thread-safe.
+- **ClientG is large-address-aware:** scan to the top of its 4 GB, not 2 GB.
+- **Match the sheet's whole description, not just its size,** and write nothing when two textures match.
 - **Only the frames you change.** The launcher plays the switch-on fast, in about half a second. Art in two or three
   frames goes unseen; to be noticed, it needs every frame of the effect.
 
