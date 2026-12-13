@@ -348,6 +348,10 @@ offset from such a page, check the SHA-256 of the user's `ClientG.exe` against i
   on the launcher's D3D11 device (0x2005120) on a deferred context, once per tile; extra poses get 4x4 placeholder
   frames whose .meta crop sets the drawn rectangle; never repaint the shared fallback tile. Fragile: one ClientG
   build; Windows unproven.
+- [Rewriting the launcher's animated HUD sheets](clientg-ram/rewriting-animated-hud-sheets.md): the radar's
+  ANIM_RADARON plays only under its stock name and the find-texture call (0xF301F0) sees nothing in a match; find
+  the sheet by texture vtable and size in an off-thread ReadProcessMemory scan, write it on the UI thread with
+  CopySubresourceRegion/UpdateSubresource, keep the stock pixels to put back. Fragile: one ClientG build.
 
 ## Open questions
 

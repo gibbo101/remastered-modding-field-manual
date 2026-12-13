@@ -197,6 +197,8 @@ what it does with the technique.
   targeting cursor per superweapon, a unit action's cursor, and an out-of-range cursor while a player aims.
 - [Drawing units live from 3D models](clientg-ram/drawing-units-live-from-models.md): redirecting the launcher's
   one tile lookup to draw a unit from its model at any pose, tilted vehicles on slopes as the example.
+- [Rewriting the launcher's animated HUD sheets](clientg-ram/rewriting-animated-hud-sheets.md): different art in
+  the radar's switch-on for one faction only, written into the sheet the launcher already loaded.
 
 ### Open questions
 - [Open questions](open-questions.md): research not yet proven in game, what's established, and the test that

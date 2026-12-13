@@ -112,6 +112,9 @@ Use the copied screen's own list box, with a sample row from a `.BUI` of its own
 | Set a quad's texture | `0xF604C0` |
 | Find a texture by name (GUI manager) | `0xF301F0` |
 
+The find-texture call works on the front end only: during a match it returns nothing, for any name (see
+[Rewriting the launcher's animated HUD sheets](../clientg-ram/rewriting-animated-hud-sheets.md)).
+
 Each of these addresses was read from `ClientG.exe` on disk, and each opens with a normal function prologue. The
 steps follow the stock Mission Select list's own fill, which clones into its only column, `MissionColumn`
 (`RA_MISSIONSELECT.BUI`), so a copy of that screen passes the same name; a generic name such as `Column0` clones
