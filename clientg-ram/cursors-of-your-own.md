@@ -108,8 +108,14 @@ game's state, such as whether any of the player's cannons reaches the cell, need
 
 The unused pointers' numbers: `POINTER_LOOT` 0x5F, `POINTER_LOOT_INACTIVE` 0x60, `POINTER_VENDOR` 0x61,
 `POINTER_VENDOR_INACTIVE` 0x62, `POINTER_NPC_DIALOG` 0x65, `POINTER_NPC_DIALOG_INACTIVE` 0x66, `POINTER_CHAT` 0x67,
-`POINTER_OPEN_TREASURE` 0x68, `POINTER_OPEN_TREASURE_INACTIVE` 0x69. The stock superweapon pointers run 0x73 to
-0x77, the Chronosphere's target 0x7C and "enter transport" 0x78.
+`POINTER_OPEN_TREASURE` 0x68, `POINTER_OPEN_TREASURE_INACTIVE` 0x69.
+
+The stock superweapon pointers: `POINTER_PLAYER_SUPERWEAPON` 0x73 (the plain crosshair),
+`POINTER_PLAYER_SUPERWEAPON_SELECT` 0x74, `POINTER_PLAYER_SUPERWEAPON_AIRSTRIKE` 0x75,
+`POINTER_PLAYER_SUPERWEAPON_IONCANNON` 0x76, `POINTER_PLAYER_SUPERWEAPON_NUKE` 0x77, "enter transport" 0x78 and
+`POINTER_RALLY` 0x7C. In a Red Alert match the aim shows the nuke's own pointer for the nuke, `_SELECT` for the
+Chronosphere's first step, `POINTER_RALLY` for its second (where the unit goes), and the plain crosshair for every
+other weapon. The air strike's and Ion Cannon's pointers show only in a TD match.
 
 ## Traps
 
