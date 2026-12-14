@@ -1,6 +1,6 @@
 ---
 title: A stealth generator
-description: A building that cloaks friendly buildings and units around it, driven through Red Alert's existing cloak system; the one missing line that lets buildings cloak, which types detect (Sensors=, all infantry and ships), the re-cloak delay hiding under SubmergeDelay, the reveals already built in, detectors that reveal stationary objects, armed buildings that uncloak to fire, bibs, drawing cloaked art see-through for its owner, and the traps that left a base cloaked forever. Cloaking the only factory of a kind cancels its build.
+description: A building that cloaks friendly buildings and units around it, driven through Red Alert's existing cloak system; the one missing line that lets buildings cloak, which types detect (Sensors=, all infantry and ships), the re-cloak delay hiding under SubmergeDelay, the reveals already built in, detectors that reveal stationary objects, armed buildings that uncloak to fire, bibs, drawing cloaked art see-through for its owner, and the traps that left a base cloaked forever. Cloaking a factory cancels its build unless the building takes only the base detach.
 tags: [behaviours, stealth, cloak, buildings, tiberian-sun, dll]
 holds_for: Steam build 21590013
 status: verified
@@ -41,7 +41,7 @@ A generator only has to decide **who may cloak**. The machine does the rest.
 
 Hidden objects stay hidden from the AI too, since `Is_Cloaked` hides them from every non-ally, players and AI alike.
 And when an object starts to cloak, `Do_Cloak` calls `Detach_All(false)`, so everything already targeting it loses
-it. That reaches friends too: `FootClass::Detach` also clears any unit's destination (`NavCom`) on the object.
+it. `Cloaking_AI` makes the same call again once the object is fully hidden. That reaches friends too: `FootClass::Detach` also clears any unit's destination (`NavCom`) on the object.
 Radio contact survives, since only `Detach_All(true)` breaks it.
 
 ## What the engine gives you
@@ -99,12 +99,14 @@ so it holds for the one client build that page names.
   radio contact" rule held it visible. Block cloaking only while the partner is actually moving. Aircraft need their
   own cover pass too. The rule is still needed for a partner on its way in: a building that starts to cloak clears
   the destination of a harvester or aircraft heading to it (above), stranding it.
-- **Cloaking a house's only factory of a kind cancels what it's building.** `Do_Cloak` calls `Detach_All`, and
-  `BuildingClass::Detach_All` takes the building out of `Who_Can_Build_Me` for a moment: if no other building can
-  build the item in progress, the house abandons it and refunds what was spent. By the code, a second factory of the
-  kind keeps the build going. Seen in play: a Medium Tank 14% built was abandoned within a frame of its only war
-  factory starting to cloak. Keep a house's last factory of a kind out of the cover while it's producing. Whether a
-  cloaked factory can start a new build is untested.
+- **Cloaking a factory cancels what it's building.** `Do_Cloak` calls the virtual `Detach_All` when a building starts
+  to cloak, and `Cloaking_AI` calls it again when the cloak completes. For a building, that reaches
+  `BuildingClass::Detach_All`, which is written for capture and death. It abandons the building's own `Factory`,
+  which is where an AI factory's build lives. If no other building can make the house's item in progress, it abandons
+  that too and refunds what was spent. Seen in play: a Medium Tank 14% built was abandoned within a frame of its only
+  war factory starting to cloak. Fix: at both call sites, run `TechnoClass::Detach_All(false)` for a building, so
+  anything targeting it still loses it and its production carries on. Whether a cloaked factory can start a new
+  build is untested.
 - **Copy a launcher block at its full size.** ClientG's allocator keeps a magic word and the block size just before
   each block. A shorter copy lets the launcher write past it into the next block's header, which crashes the next
   free.
@@ -133,7 +135,8 @@ so it holds for the one client build that page names.
 - **The cancelled build:** EA's `BUILDING.CPP` (`BuildingClass::Detach_All` abandoning its own `Factory`, then
   the house's `Abandon_Production` when `Who_Can_Build_Me` finds no other builder) and the same code in Vanilla
   Conquer; a skirmish in TF placing a generator beside its only war factory mid-build, its log showing
-  the Medium Tank abandoned and its cost refunded.
+  the Medium Tank abandoned and its cost refunded; and a build in TF calling the base detach for buildings at both
+  sites, where a tank under construction finished and rolled out as its factory cloaked.
 - **TF:** the generator in its release, played under Proton on Linux and on the Steam Deck. The traps
   above were each hit there, and all but the cancelled build fixed.
 - **See-through drawing:** TF's release, where every faction's cloaked buildings, vehicles, infantry and aircraft
