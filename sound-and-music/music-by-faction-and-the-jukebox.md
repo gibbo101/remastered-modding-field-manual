@@ -80,6 +80,13 @@ Both call sites were read from `ClientG.exe` on disk and match. The prefix is ad
 prefix, then the event's name, and passes the result to the find at `0x169D018`. So the redirect sees the
 prefixed name.
 
+- ClientG 1.153 starts a music event with `0xE93FF0` (thiscall on the music manager from `0x5FD430`, nine stack
+  arguments, `ret 0x24`; the ambient music passes `event, 2, 0, 0, -1, 0, 0, 0, 0`). It takes ClientG's music lock,
+  so any thread may call it, and an event already at the top of the queue isn't restarted.
+- The ambient music's find-by-name runs on ClientG's music thread. If it returns NULL, the manager asks again only
+  about a minute later. The launcher's event dispatcher runs on the main thread, many times a second in a match and
+  never on menus.
+
 ## The jukebox
 
 The jukebox list is data: `<MusicJukeboxTracksList>` in `AUDIO_SYSTEM_CONSTANTS.XML`. Each entry gives a
