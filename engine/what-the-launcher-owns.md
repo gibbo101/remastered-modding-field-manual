@@ -73,8 +73,9 @@ sources. "Open" means nobody has tried the code route yet.
 
 The Remastered Collection runs the game in two places. `InstanceServerG.exe` runs the simulation through your
 DLL. `ClientG.exe` draws everything, plays most sounds, and runs the menus and lobby. They talk only through EA's
-DLL interface: a few dozen `CNC_*` exports the launcher calls, and one callback the DLL calls back through. Three
-rules follow:
+DLL interface: the server calls a few dozen `CNC_*` exports, passing in the launcher's requests, and forwards what
+the DLL sends back through its one callback. The launcher itself calls only `CNC_Version`, at its own start-up
+([Patching the launcher's code](../clientg-ram/patching-the-launchers-code.md)). Three rules follow:
 
 1. **The launcher knows only what crosses that interface.** If a value isn't in an interface struct or a callback
    event, the launcher can't act on it.

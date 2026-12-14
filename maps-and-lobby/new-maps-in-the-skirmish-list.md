@@ -143,8 +143,8 @@ files of the same name:
 - `<name>.json`: what the lobby lists it by, `MapTileX`, `MapTileY`, `MapTileWidth`, `MapTileHeight`, `Theater` and
   `Waypoints` (the starts).
 
-Starting one, the launcher calls the DLL's `CNC_Start_Custom_Instance` with the folder and the map's name, and the
-DLL loads `<folder><name>.mpr` as an INI (`[Basic]` `Name`, `[Digest]`). With its `multiplayer` flag false, EA's
+Starting one, the instance server calls the DLL's `CNC_Start_Custom_Instance` with the folder and the map's name, and
+the DLL loads `<folder><name>.mpr` as an INI (`[Basic]` `Name`, `[Digest]`). With its `multiplayer` flag false, EA's
 DLL plays it as `GAME_NORMAL`. The map shows under the player's custom maps, not in the Official list.
 
 A Workshop map the player subscribes to shows up in the same folder as `UGC_<a>_<b>_MAPDATA.MPR`. Both fields are
