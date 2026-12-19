@@ -1,6 +1,6 @@
 ---
 title: How the launcher draws sprites
-description: The rules the HD renderer applies to unit, building, effect and beam art (canvas-centre anchoring and how EA centres its vehicles, a unit's box sized from its reach and walkers centred for it, height drawn as a shift north, the 128-shape limit on second draws, no rotation, draw scale about each draw's anchor, an alpha cutoff near half, baked shadows, beam frames 0 to 4, a range ring laid from straight pieces), each one learned from a build that drew wrong.
+description: The rules the HD renderer applies to unit, building, effect and beam art (canvas-centre anchoring and how EA centres its vehicles, a unit's box sized from its reach and walkers centred for it, height drawn as a shift north, the 128-shape limit on second draws, no rotation, draw scale about each draw's anchor, an alpha cutoff near half, baked shadows, beam frames 0 to 4, a tall effect drawn from its base, a range ring laid from straight pieces), each one learned from a build that drew wrong.
 tags: [art, sprites, hd, tilesets, launcher]
 holds_for: Steam build 21590013
 status: verified
@@ -171,6 +171,26 @@ that player only.
 > Two overlapping weapon rings, as their owner sees them: one octagon's edge stops where it enters the other, so
 > the pair draws as a single outline with a notch where they meet.
 
+## Worked example: a beam taller than the screen
+
+An orbital strike such as Tiberian Sun's Ion Cannon is a column that comes down from off the top of the screen onto
+one cell. Four things make it draw at full height:
+
+1. **A tall classic shape.** The launcher fits the HD art to the classic frame
+   ([size comes from the classic shape](hd-tilesets-and-zips.md#size-comes-from-the-classic-shape)), so the height
+   is set by the stub, not the canvas. A 15 × 480 stub is 20 cells tall (480 / 24); a short stub squashes any canvas
+   into a short beam.
+2. **The art tiled before it ships.** Tiberian Sun's `IONBEAM.SHP` is a 29 × 120 segment that its engine repeats up
+   to the sky (`art.ini` `Tiled=yes`). The launcher can't repeat an anim, so stack the segment into one tall canvas
+   at pack time: ×4 and eight copies make 120 × 3840, the stub × 8.
+3. **Drawn from its base.** `AnimClass::Draw_It` draws with `SHAPE_CENTER`, which puts half the beam below the target.
+   Add `SHAPE_BOTTOM` for the beam's type so its tip sits on the cell and all of it rises north.
+4. **A tall `Overlap_List`.** Give the anim an overlap list that covers the rows north of its cell, or those cells
+   aren't redrawn and the beam leaves trails or is painted over.
+
+Tiberian Dawn's own Ion Cannon (`IONSFX`) does steps 3 and 4 the same way, and gets its height another way: a shorter
+canvas drawn at `VirtualScale` `0x200`. That doubles the width too, so it suits a wide beam, not a narrow column.
+
 ## Beams
 
 A beam weapon such as the Obelisk's is drawn by the launcher as lines, not as a sprite. Each object exports at most
@@ -222,6 +242,10 @@ line's colour. TD's Obelisk never hits this: its `LineMaxFrames` is 5. Lines can
   in EA's `DLLInterface.h`, which EA's `DLLInterface.cpp` fills from `ChronalVortex` with the size fixed at
   `Pixel_To_Lepton(64)`. Each result was seen in play. The vortex was only ever sent EA's 64 px size, so whether
   another size changes what the launcher draws is untested.
+- **The tall beam:** EA's TD source draws `ANIM_ION_CANNON` with `SHAPE_BOTTOM` in the virtual window and gives it
+  `OverlapIon`, the strike cell and the seven rows north of it, three wide (`ANIM.CPP`), with `VirtualScale` `0x200`
+  (`ADATA.CPP`). `Tiled=yes` is in Tiberian Sun's own `ART.INI`. TF's TS beam, built as above, draws 20 cells tall in
+  play.
 - **Observed only, not read from code:** the 128-shape limit on second draws, the ignored rotation, the alpha
   cutoff, the white box, the green placeholder and the squares at frame 5. Each was seen in play and worked around.
   The cause behind each one is inside the launcher.
@@ -237,7 +261,9 @@ line's colour. TD's Obelisk never hits this: its `LineMaxFrames` is 5. Lines can
 >
 > TF's Tiberian Sun walkers taught most of these rules. The Titan ships exactly 128 shapes: 8 facings × 12 walk
 > frames, plus 32 turret frames. The Mammoth Mk. II's railgun beam drew giant squares in its line colour until
-> its frame count dropped to 5. Every TF vehicle is centred on its canvas after packing, and given a baked shadow
+> its frame count dropped to 5. Its Tiberian Sun Ion Cannon is the tall beam above: `scripts/ts_pack_ion.py`
+> tiles the art, `scripts/build_tfassets.sh` makes the 15 × 480 stub, and `redalert/anim.cpp` adds the bottom
+> anchor and the overlap list. Every TF vehicle is centred on its canvas after packing, and given a baked shadow
 > fitted to EA's Mammoth tanks.
 >
 > ![A TS Titan, selected](img/ts-titan-selected.jpg)
