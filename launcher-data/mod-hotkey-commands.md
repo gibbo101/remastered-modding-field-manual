@@ -72,6 +72,13 @@ Cloud and kept after the mod is removed, so a mod shouldn't write it even if it 
   host's. See [LAN games](../engine/lan-games.md).
 - **Unbound by default means invisible.** Until a player binds the key, the command does nothing. Say so in your
   mod's description.
+- **`CNCModGameCommands.xml` alone doesn't give a cameo a key.** The file pairs a cameo's name with
+  `GAME_COMMAND_TD_MOD_CUSTOM_BUILD1` to `50`, or the `RA` set, and Petroglyph's Nuke Tank sample mod ships one.
+  The stock input configuration has no mapping for those commands, and the launcher doesn't read a mod's copy of
+  it. Whether a mod's cameo can be paired with a stock build command that already has a key is untested.
+
+  Pointed out by NightFalcon101's Falcon's Nuclear Warfare, which lists its units, buildings and superweapons this
+  way.
 
 ## How it was verified
 

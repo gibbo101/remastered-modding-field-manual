@@ -4,7 +4,7 @@ description: "Crashes and misbehaviour in EA's released Red Alert source that an
 tags: [troubleshooting, crashes, engine, dll, ini, sidebar, crates, projectiles, defines, targets, production, animations, cells]
 holds_for: Steam build 21590013
 status: verified
-unproven: [the Verses reset seen in play, whether the stock RedAlert.dll shipped with the game behaves exactly as EA's released source on each trap, the order in which the launcher registers enabled mods' folders]
+unproven: [the Verses reset seen in play, the failed scatter seen in play, the Chronosphere's quake missing in play, whether the stock RedAlert.dll shipped with the game behaves exactly as EA's released source on each trap, the order in which the launcher registers enabled mods' folders]
 ---
 
 > [!NOTE]
@@ -177,6 +177,37 @@ never docks under Red Alert's test.
 
 **Fix:** test the cell the footprint really covers, or both, as the TD test does.
 
+## A building lost while going up leaves power and storage wrong
+
+`Grand_Opening` adds a building's drain and storage to its house when construction ends. `BuildingClass::Limbo`
+takes them off whenever the building leaves the map, finished or not. A building destroyed during its build-up
+therefore takes off what it never added, and the house's drain and storage stay too low for the rest of the match.
+
+**Fix:** in `Limbo`, call `Adjust_Drain` and `Adjust_Capacity` only if `HasOpened` is set.
+
+Found in NightFalcon101's Falcon's Nuclear Warfare, which credits the fix to Nyerguds and ChthonVII.
+
+## The Chronosphere's time quake never happens
+
+`QuakeChance` in `rules.ini` has no effect. `Place_Special_Blast` sets `TimeQuake` while orders are processed,
+which is after that tick's `Logic.AI`. The next tick starts by overwriting `TimeQuake` with `PendingTimeQuake`, so
+the damage code never sees it. The MAD Tank works because it sets `PendingTimeQuake`.
+
+**Fix:** hold the Chronosphere's quake over to the next tick with a pending flag of its own. Lower `QuakeChance`
+first if you don't want whole-map damage.
+
+Found in NightFalcon101's Falcon's Nuclear Warfare, which credits the fix to ChthonVII, with its layout by Bast75
+and Mini Franki.
+
+## A failed scatter sends a vehicle to the map's top left corner
+
+`Map.Nearby_Location` returns 0 when it finds no free cell, and `UnitClass::Scatter` uses the answer without
+checking. Cell 0 is the top left corner of the map, so the vehicle drives towards it.
+
+**Fix:** give no order when the answer is 0.
+
+Found in NightFalcon101's Falcon's Nuclear Warfare.
+
 ## Production contracts that catch new code out
 
 None of these is a bug in the stock game, which never reaches them. Each catches a mod that adds caps, cooldowns
@@ -237,7 +268,7 @@ Each trap three ways:
   passing `NULL`, and the `Graphic_Name` fallback in `DLL_Draw_Intercept`.
 - **The game's files:** stock `rules.ini` (from `REDALERT.MIX`) sets `Inaccurate=yes` on five projectiles and
   never the key the code reads.
-- **Tiberian Factions hit each one:** the search-path crash, reported by another modder running several mods; another
+- **Tiberian Factions hit most of them:** the search-path crash, reported by another modder running several mods; another
   rules mod's `RULES.INI` replacing its own; the sidebar overrun and the name table, both found as its roster grew; and the crate crash,
   found from minidumps. The name table's crash was a string built from `NULL` in `InstanceServerG.exe`. Its
   projectile code reads both spellings of the inaccuracy key. A helicopter-placement fix of its own did nothing
@@ -249,6 +280,12 @@ Each trap three ways:
   intercept keys its per-unit changes on `AssetName`; an effect keyed to an animation's starting stage never fired;
   and its TD refinery docked only once the harvester's own cell was tested too.
 - **The fixes** are in TF's code and released, and the crashes stopped.
+- **The building lost while going up** was seen by running Tiberian Factions' DLL without the launcher: a silo destroyed
+  half-built took the house's drain from 40 to 30 and its storage from 3500 to 2000. With the check on `HasOpened`,
+  neither moved. The code is `Limbo` and `Grand_Opening` in `BUILDING.CPP`.
+- **Read from the source, not seen in play:** the Chronosphere's quake (`HOUSE.CPP`, `LOGIC.CPP`, `CONQUER.CPP` and
+  `DLLInterface.cpp`) and the failed scatter (`Nearby_Location` in `MAP.CPP`, `Scatter` in `UNIT.CPP`). Vanilla Conquer
+  keeps EA's code in both, and in the building's `Limbo`.
 - **Unproven:** the `Verses` reset seen in play (it's read from the source only); that the stock `RedAlert.dll` behaves exactly as the released source on each trap (it's built from
   it, but the binary wasn't checked), and the order in which the launcher registers enabled mods' folders, which
   decides which mod's file wins.
@@ -256,7 +293,7 @@ Each trap three ways:
 > [!TIP]
 > **In Tiberian Factions**
 >
-> TF fixed all of them but the `Verses` reset, which its INI files never hit: every warhead section it ships
+> TF fixed every one it met in play. Its INI files never hit the `Verses` reset: every warhead section it ships
 > carries its `Verses` line. It hit the sidebar limit first, once its TD and Tiberian Sun trees joined Red Alert's; its
 > columns now hold 120. DontCryJustDie reported the search-path crash and the rules trap from his own mod's
 > experience. TF loads its rules from its own folder, unless a found `RULES.INI` carries TF's sections, and reads

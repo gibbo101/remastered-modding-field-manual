@@ -54,6 +54,10 @@ the input, or needs the output (`Logic_Switch_Player_Context`).
   there reads the host's keys and acts for the host's player. Anything a joiner should trigger by key has to come
   through the launcher: the four mod hotkey commands, or a patched launcher command (see
   [What the launcher owns](what-the-launcher-owns.md)).
+
+  Act once per press, only while the game's window is in front, and only when the match has one human player:
+  otherwise the host's key press acts for whichever player the DLL is handling. NightFalcon101's Falcon's Nuclear
+  Warfare uses this for its number-pad commands.
 - **A launcher patch made from the simulation reaches only the host's launcher.** Joiners' launchers never see
   the simulation's process. To patch every player's launcher, patch it from the copy of your DLL that each launcher
   loads at start-up: [Patching the launcher's code from your DLL](../clientg-ram/patching-the-launchers-code.md).
