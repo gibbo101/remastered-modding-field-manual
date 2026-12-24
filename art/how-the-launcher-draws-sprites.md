@@ -73,7 +73,7 @@ draws exactly where an object on the ground that far north would.
 
 | Rule | What goes wrong otherwise |
 |---|---|
-| **Second draws use shape numbers 0 to 127 only.** A turret, radar dish or overlay is a second draw on the same object, and shapes from 128 up draw nothing. | The turret silently vanishes. A body drawn in the first draw can use shapes up to 255. |
+| **Second draws use shape numbers 0 to 127 only.** A turret, radar dish or overlay is a second draw on the same object, and shapes from 128 up draw nothing. | The turret silently vanishes. A body drawn in the first draw can use shapes up to 255. A second draw can also take another house's colour: see [The Iron Curtain in another colour](iron-curtain-colours.md). |
 | **Sprites can't be rotated.** In play, an export with `CNCObjectStruct::Rotation` set drew flat: as an effect, as a unit-typed export, and either one drawn fading. | Anything that must follow an angle can't be one sprite. Build it from round pieces laid along the line, or use the beam line below. |
 | **Pixels below about half alpha are discarded.** | A soft, low-alpha shadow or glow draws as nothing. |
 | **Every animation stage needs a tile.** Declare as many tiles as the animation has stages. | A stage with no tile draws as a white box. |

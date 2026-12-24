@@ -138,7 +138,8 @@ type's `ImageData` as a donor, fixes it. The DLL side is on [Adding a unit](../u
   but leaves it unpainted for one owned by `Neutral`, whatever `CNCRATEAMCOLORS.XML` gives `NEUTRAL`. To show a
   neutral object in a colour, export it as a house no skirmish uses, such as `JP` (the Special house), and give that
   house's entry the colour. Tiberian Dawn's `BAD_UNIT` shift (`0.306, -0.655, 0`) gives a clean grey. The saturation
-  shift is added without clamping, so `-1` turns the paler greens pink.
+  shift is added without clamping, so `-1` turns the paler greens pink. A spare house can also recolour a whole effect:
+  see [The Iron Curtain in another colour](iron-curtain-colours.md).
 - **Crop the frames, and describe them in `.meta`.** A frame's TGA is cropped to its visible pixels, and its
   `.meta` gives the canvas `size` and the `crop` box. A full-canvas TGA with a smaller `crop` is squeezed into
   the crop box.

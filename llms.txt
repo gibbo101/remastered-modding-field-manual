@@ -260,6 +260,11 @@ offset from such a page, check the SHA-256 of the user's `ClientG.exe` against i
   vortex's fixed 64 px export, top-left anchor and ChronalVortex fields; a range ring laid from whole-pixel line
   pieces end to end (octagon for weapons, circle for fields), steps inside another ring skipped for one outer outline.
 
+- [The Iron Curtain in another colour](art/iron-curtain-colours.md): in HD the launcher keeps an IsIronCurtain object's red
+  channel, then applies the house colour; leave the flag on, draw the sprite again with CC_Draw_Shape's override_owner set
+  to a spare house (JP, or a country in skirmish), and give that house red bounds, Fudge -0.4985 and an HSVShift X in a
+  loose CNCRATEAMCOLORS.XML (green 0.333, blue 0.667, purple 0.78, gold 0.13; Y and Z 0); changing the object's own Owner
+  makes it read as an enemy; shapes 0-127 only; no pulse in stock HD; the launcher also loads a mod's own shader files.
 - [HD tilesets and ZIPs](art/hd-tilesets-and-zips.md): a unit's art is a ZIP of <name>-NNNN.tga + .meta frames, one
   tile per shape in a patched copy of RA_UNITS/RA_STRUCTURES/RA_VFX.XML, a buildables entry named RA_<IniName>;
   TypeName = IniName, AssetName = graphic name; build-ups sized by BuildupData, overlays by their own shape; theatre

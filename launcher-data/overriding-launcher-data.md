@@ -102,6 +102,9 @@ Ship a whole edited copy loose at the same path. Published mods do: Reilsss's C&
 Alert's houses, and CFE Patch Redux's Tiberian Dawn copy rearranges TD's multiplayer colours and adds `MULTI7` and
 `MULTI8` for its eight-player games.
 
+An entry can also turn a whole effect another colour: see
+[The Iron Curtain in another colour](../art/iron-curtain-colours.md).
+
 ## What none of them reach
 
 - **The instance server.** `InstanceServerG.exe` runs the match and resolves instances and map files from the base

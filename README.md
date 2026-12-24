@@ -155,6 +155,8 @@ what it does with the technique.
 ### Art
 - [How the launcher draws sprites](art/how-the-launcher-draws-sprites.md): canvas-centre anchoring, shape and
   frame limits, the alpha cutoff, baked shadows and beams.
+- [The Iron Curtain in another colour](art/iron-curtain-colours.md): a blue, green, gold or purple Iron Curtain with
+  the launcher's own shading, and no new art.
 - [HD tilesets and ZIPs](art/hd-tilesets-and-zips.md): shipping HD art for a new unit, building or effect, and
   tying it to its type.
 - [Sprite memory and DDS](art/sprite-memory-and-dds.md): keeping a big mod's art inside video memory.
