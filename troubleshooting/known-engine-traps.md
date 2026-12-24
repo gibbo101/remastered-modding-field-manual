@@ -183,7 +183,8 @@ never docks under Red Alert's test.
 takes them off whenever the building leaves the map, finished or not. A building destroyed during its build-up
 therefore takes off what it never added, and the house's drain and storage stay too low for the rest of the match.
 
-**Fix:** in `Limbo`, call `Adjust_Drain` and `Adjust_Capacity` only if `HasOpened` is set.
+**Fix:** in `Limbo`, call `Adjust_Drain` and `Adjust_Capacity` only if `HasOpened` is set. `BuildingClass::Captured`
+takes them off in the same way, so guard it too.
 
 Found in NightFalcon101's Falcon's Nuclear Warfare, which credits the fix to Nyerguds and ChthonVII.
 
@@ -282,7 +283,8 @@ Each trap three ways:
 - **The fixes** are in TF's code and released, and the crashes stopped.
 - **The building lost while going up** was seen by running Tiberian Factions' DLL without the launcher: a silo destroyed
   half-built took the house's drain from 40 to 30 and its storage from 3500 to 2000. With the check on `HasOpened`,
-  neither moved. The code is `Limbo` and `Grand_Opening` in `BUILDING.CPP`.
+  neither moved. The code is `Limbo` and `Grand_Opening` in `BUILDING.CPP`. The capture case is read from `Captured`
+  there, and hasn't been run.
 - **Read from the source, not seen in play:** the Chronosphere's quake (`HOUSE.CPP`, `LOGIC.CPP`, `CONQUER.CPP` and
   `DLLInterface.cpp`) and the failed scatter (`Nearby_Location` in `MAP.CPP`, `Scatter` in `UNIT.CPP`). Vanilla Conquer
   keeps EA's code in both, and in the building's `Limbo`.
