@@ -280,7 +280,9 @@ Each trap three ways:
   `Grand_Opening`; a token-price test lever lost the free harvester, so it gives credits instead; its draw
   intercept keys its per-unit changes on `AssetName`; an effect keyed to an animation's starting stage never fired;
   and its TD refinery docked only once the harvester's own cell was tested too.
-- **The fixes** are in TF's code and released, and the crashes stopped.
+- **The fixes** for the traps Tiberian Factions hit are in its code and released, and the crashes stopped. The fixes for
+  the building lost while going up, the Chronosphere's quake and the failed scatter come from NightFalcon101's Falcon's
+  Nuclear Warfare, which has all three. It doesn't guard `Captured`: that part was found while checking its fix.
 - **The building lost while going up** was seen by running Tiberian Factions' DLL without the launcher: a silo destroyed
   half-built took the house's drain from 40 to 30 and its storage from 3500 to 2000. With the check on `HasOpened`,
   neither moved. The code is `Limbo` and `Grand_Opening` in `BUILDING.CPP`. The capture case is read from `Captured`
