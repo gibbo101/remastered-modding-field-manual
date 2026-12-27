@@ -42,6 +42,10 @@ Reachability checks use **zones**: a flood fill that numbers each connected regi
 type (`MZONE_NORMAL`, `MZONE_CRUSHER`, `MZONE_DESTROYER`, `MZONE_WATER`; `MapClass::Zone_Span`). Two cells in different
 zones can't reach each other.
 
+- **The fill misses one diagonal.** `Zone_Span` scans the rows above and below each span from `xbegin - 1` to `xend`,
+  though its own comment says one cell wider on each end. A diagonal step to the right can therefore leave two
+  connected areas in different zones, and units refuse to cross. TD's one-cell diagonal bridges show it. Loop to
+  `xend + 1`.
 - **Zones ignore buildings, by design.** The fill tests each cell with `Is_Clear_To_Move` with vehicles ignored, and
   that clears the occupancy bit for vehicles *and* buildings (`CELL.CPP`: "Drop the vehicle/building bit"): the mask
   is `composite &= 0x5F`, which drops the vehicle bit (`0x20`) and the building bit (`0x80`) together, and with

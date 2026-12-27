@@ -110,6 +110,9 @@ numbered 00 to 07 or 0000 to 0007.
   and snow terrain tilesets. TD's temperate and winter tilesets carry Tiberium blossom trees (`SPLIT2`, `SPLIT3`)
   instead, and TD's desert has neither. **Unproven:** a mod that wants ore on a
   TD theatre will need RA's ore tiles added to its copy of TD's terrain tileset.
+- **A tile number past its template's end isn't clear ground in Red Alert.** `TemplateTypeClass::Land_Type` wraps the
+  number (`icon % (width * height)`), so the cell takes another tile's land type, often rock or river. TD's megamap
+  loader clears such a tile; its 64 × 64 loader doesn't check the range.
 - **Terrain tilesets don't use opener tiles.** Your mod's own terrain art stays a ZIP under the tileset's usual
   root. See [TD art from the base game](td-art-from-the-base-game.md).
 
