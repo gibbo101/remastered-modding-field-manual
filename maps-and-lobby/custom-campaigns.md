@@ -257,11 +257,7 @@ campaign map; the Mission Select tabs come from the tab sort above.
 > [!TIP]
 > **In Tiberian Factions**
 >
-> TF rebuilt Mission Select as a CAMPAIGNS page, with a tab per faction: Red Alert's Allies and Soviets, and TD's
-> GDI and Nod on the two expansion tabs, relabelled. Tiberian Sun's GDI uses the Ant tab. The stock missions are
-> hidden, and each faction tab reads COMING SOON until its campaign ships. TF's proven route for mission content
-> is a stock slot with a shadowed scenario. Its mission carrier is still a development-build experiment.
->
-> ![TF's CAMPAIGNS page](img/campaigns-page.jpg)
->
-> TF's CAMPAIGNS page: a tab per faction, each reading COMING SOON until its campaign ships.
+> TF's CAMPAIGNS button opens a selector with a row per campaign: Red Alert's own, Tiberian Dawn's, two community
+> campaigns bundled with permission, and the player's custom missions. Each opens Mission Select rebuilt as that
+> campaign's page, with a named tab per side and expansion. The pages share ClientG's six tab categories, and a
+> mission's `<Mission>` number decides which campaign it belongs to.
