@@ -4,7 +4,7 @@ description: "How Red Alert's computer player works in a Remastered skirmish (IQ
 tags: [ai, skirmish, iq, difficulty, rules-ini, dll]
 holds_for: Steam build 21590013
 status: verified
-unproven: [the stock AI's behaviour on native Windows beyond what the source shows; how much each of Tiberian Factions' changes helps against a human at Hard (measured AI against AI only); the chosen enemy staying unset in play (read from code and not watched)]
+unproven: [the stock AI's behaviour on native Windows beyond what the source shows; how much each of Tiberian Factions' changes helps against a human at Hard (measured AI against AI only); the chosen enemy staying unset in play (read from code and not watched); the handicaps' values logged in a running match; a mod's own whole copy of CNCRULES.XML (not tried)]
 ---
 
 > [!NOTE]
@@ -65,8 +65,18 @@ construction yard and has no trigger, and, in a campaign, the scenario allows se
 ## Difficulty
 
 Difficulty in Red Alert is a **stat handicap**. `Assign_Handicap` (`HOUSE.CPP`) multiplies a house's firepower,
-ground and air speed, armour, rate of fire and cost from `rules.ini`'s `[Easy]`, `[Normal]` and `[Difficult]`
-sections, and sets its repair and build delays.
+ground and air speed, armour, rate of fire, cost and build speed by its difficulty's row in the `Rule.Diff` table,
+and takes its repair and build delays from the same row.
+
+**In the Remaster those numbers come from `CNCRULES.XML` in `CONFIG.MEG`, not from `rules.ini`.** It has one table
+for Tiberian Dawn and one for Red Alert, each marked `network="server"`, with twelve values a difficulty
+(`Firepower` to `ContentScan`; the hardest is keyed `Hard`). The game server passes them to the DLL through
+`CNC_Config`, once, after `CNC_Init`. `rules.ini` still has its `[Easy]`, `[Normal]` and `[Difficult]` sections, but
+the code that reads them is switched off (`RulesClass::Difficulty`, `RULES.CPP`), in Vanilla Conquer's remaster
+build too, so editing them does nothing. A mod's own copy of `CNCRULES.XML` shouldn't reach the server either, as it
+reads the base game's data (see [Overriding the launcher's
+data](../launcher-data/overriding-launcher-data.md#what-none-of-them-reach)); that hasn't been tried. To change the
+handicaps, change `Rule.Diff` in your DLL after `CNC_Config` has filled it.
 
 **In a stock Remastered skirmish the lobby's difficulty changes nothing.** The DLL sets up skirmish and LAN houses
 in `GlyphX_Assign_Houses`, which gives every house, human and computer, `Assign_Handicap(Scen.Difficulty)`.
@@ -176,7 +186,11 @@ These are methods Tiberian Factions uses, each a DLL change:
   `IsTickedOff` is set (`TECHNO.CPP`, damage from a non-ally) and `CreditReserve` read into `RepairThreshhold`
   (`RULES.CPP`), Tiberian Factions'
   DLL, which keeps the same `Assign_Handicap(Scen.Difficulty)` call, and the stock `rules.ini` read from `REDALERT.MIX`
-  (`[IQ]`, `[Easy]`, `[Normal]`, `[Difficult]`, `[AI]`).
+  (`[IQ]`, `[AI]`).
+- **Where the handicaps come from:** `CNCRULES.XML` read from `CONFIG.MEG`; `InstanceServerG.exe`, which holds the
+  path `\XML\CNCRules.xml`, and its call read, not watched. `CNC_Config` and `Assign_Handicap` in EA's source, where
+  `RulesClass::Difficulty` has its three reads inside `#if 0`; Vanilla Conquer has them inside `#ifndef
+  REMASTER_BUILD`.
 - **The build picks and attacks:** `AI_Unit`'s and `AI_Infantry`'s skirmish weights, `Check_Attack`, `AI_Attack` and
   the `Attack` timer's two resets, each in EA's `HOUSE.CPP`; `AttackInterval` and `AttackDelay` in `RULES.CPP` and the
   stock `rules.ini`.

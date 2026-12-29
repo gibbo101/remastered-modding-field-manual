@@ -179,10 +179,10 @@ factor, so at the widest of CFE's zoom factors (0.246875, see [CFE Patch Redux p
 about 68 rows are on screen at any resolution, and at stock Red Alert's widest (1.0) about 17. A beam of 70 cells
 reaches the top from any target at either. Four things make it draw:
 
-1. **A short classic frame, scaled up.** The launcher fits the HD art to the classic frame, and draws a frame taller
-   than about 10 cells shrunk to about that height
+1. **A short classic frame, scaled up.** The launcher fits the HD art to the classic frame, whose width and height
+   it receives modulo 256
    ([size comes from the classic shape](hd-tilesets-and-zips.md#size-comes-from-the-classic-shape)). An animation's
-   `VirtualScale` is applied after that, so keep the frame at 240 classic pixels or less and scale it up: a 2 × 240
+   `VirtualScale` is applied after that, so keep the frame at 255 classic pixels or less and scale it up: a 2 × 240
    frame at `0x700` (seven times) draws 14 × 1680, 70 cells high and a little over half a cell wide. The scale
    widens the beam as much as it lengthens it, so the frame's width is the beam's width divided by the scale.
 2. **A canvas the same shape as the drawn box.** The canvas is fitted to the box whatever its own shape, so give it

@@ -1,10 +1,10 @@
 ---
 title: HD tilesets and ZIPs
-description: "Ship HD art for a new unit, building or effect: a ZIP of frames with .meta files, one tile per shape in a patched copy of a listed tileset XML, a buildables entry named RA_ plus the type's INI name, an on-screen size set by the classic shape drawn (HD canvas = classic frame x 5.33 in EA's art; build-ups by BuildupData, overlays by their own shape; a frame taller than about 10 cells drawn shrunk), theatre art in the RA_TERRAIN tilesets, and names that can't clash with stock tiles."
+description: "Ship HD art for a new unit, building or effect: a ZIP of frames with .meta files, one tile per shape in a patched copy of a listed tileset XML, a buildables entry named RA_ plus the type's INI name, an on-screen size set by the classic shape drawn (HD canvas = classic frame x 5.33 in EA's art; build-ups by BuildupData, overlays by their own shape; a frame over 255 pixels either way squeezed), theatre art in the RA_TERRAIN tilesets, and names that can't clash with stock tiles."
 tags: [art, tilesets, zip, buildables, hd]
 holds_for: Steam build 21590013
 status: verified
-unproven: [why a tile named like a stock tile resolves to the stock one (observed, not traced), why the launcher skips house colour on smudges (observed, not traced), the exact height above which a classic frame is drawn shrunk (one frame measured)]
+unproven: [why a tile named like a stock tile resolves to the stock one (observed, not traced), why the launcher skips house colour on smudges (observed, not traced), a 256-pixel frame drawing nothing and the width following the same rule as the height (both read, not watched)]
 ---
 
 > [!NOTE]
@@ -97,9 +97,9 @@ export does the same for each overlay and smudge from its own `ImageData` (`DLLI
 - **A new overlay needs a classic shape of its own**, sized for its art.
 - **A donor sets the size as well.** An HD-only type drawn with another type's shape draws at that shape's size,
   whatever its own canvas.
-- **A frame taller than about 10 cells is drawn shrunk.** A 15 × 480 classic frame (20 cells) drew all of its art
-  squeezed to about 10 cells high. An animation's `VirtualScale` is applied after that limit, so a frame of 240 or
-  less drawn at a larger scale goes past it: see
+- **Keep a classic frame at 255 pixels or less each way.** The launcher receives width and height modulo 256, so a
+  480-pixel frame is squeezed into 224 (9.3 cells) and a 256-pixel one isn't drawn. An animation's `VirtualScale` is
+  applied afterwards and has no such limit: a short frame scaled up can be taller than the screen. See
   [a beam taller than the screen](how-the-launcher-draws-sprites.md#worked-example-a-beam-taller-than-the-screen).
 
 A draw scale passed to `Techno_Draw_Object` also resizes a unit, but it shears the turret and leaves the selection
@@ -167,10 +167,11 @@ type's `ImageData` as a donor, fixes it. The DLL side is on [Adding a unit](../u
 - **Leptons per canvas pixel:** the constants in EA's `DISPLAY.H` (`PIXEL_LEPTON_W` is their ratio). TF
   packs its units at ×8 and derives its muzzle tables at 4/3 leptons a pixel; an earlier fire point built on
   a quarter of the real rate fired shells from near the hull's centre, a cell and a half out at long range.
-- **The height limit:** measured in play off a screen recording, against the ore field's cell spacing. TF's Tiberian
+- **The 255-pixel limit:** measured in play off a screen recording, against the ore field's cell spacing. TF's Tiberian
   Sun Ion Cannon beam on a 15 × 480 frame drew about 10 cells high, its eight stacked segments each half their size;
   on a 2 × 240 frame at `VirtualScale` `0x700` it drew from the top of the screen down to its target, more than 64
-  cells. Which height the limit sits at, and whether it applies to width, wasn't measured.
+  cells. The rule behind it was found by reading how the game server hands each size to the launcher: the low 8 bits
+  of the width and of the height, before the scale. That gives 224 pixels, 9.3 cells, for the 480 of the recording.
 - **Sizes sent per draw:** EA's `CC_Draw_Shape` (`CONQUER.CPP`), the overlay and smudge entries in
   `DLLInterface.cpp`, and `BuildingClass::Get_Image_Data` (`BUILDING.CPP`). TF's building whose
   build-up donor didn't match its footprint drew a squashed build-up, fixed by a donor of the right size; its

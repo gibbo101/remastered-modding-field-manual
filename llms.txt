@@ -365,7 +365,7 @@ offset from such a page, check the SHA-256 of the user's `ClientG.exe` against i
 - [Open questions](open-questions.md): unproven research only, never a recipe. Scripted co-op missions, players
   changing the rules, Tiberian Sun theatres, music built from the player's own copy, which mod's
   loose file wins, theatre slots past 5, hiding units from radar, how a campaign ends, untouched launcher data
-  (cursors, lobby lists, slash commands, CNCRULES.XML's difficulty table and CNC_Config). Each entry links TF's design
+  (cursors, lobby lists, slash commands). Each entry links TF's design
   doc.
 
 ## Optional
