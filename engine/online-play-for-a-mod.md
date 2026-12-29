@@ -129,7 +129,7 @@ player were within a millisecond.
 > [!TIP]
 > **In Tiberian Factions**
 >
-> TIBERIAN FACTIONS ONLINE on the main menu opens a copy of the launcher's LAN Join screen run by the mod: the open
+> ONLINE on the main menu opens a copy of the launcher's LAN Join screen run by the mod: the open
 > games with their map, preview and players, which of the host's add-ons this player has, private games with a
 > four-digit code, and Workshop map downloads. Host and Join hand the player to the launcher's own LAN lobby,
 > retitled, so factions, teams, maps and Start are the game's own. Every game is relay-only, and online play is

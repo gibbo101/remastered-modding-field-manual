@@ -177,17 +177,17 @@ player's.
 - **The message box:** the stock call at `0x5A97C0` disassembled for this page: it looks its text up through the
   text manager at `0x1FE4CE8` with `0x9C1590` and pushes `1, 0, 0, 0, 3` before the three empty strings. TF's
   lobby pop-up runs its action on button 2, and its OK closes it.
-- **In play:** TF adds three main-menu buttons and three screens of its own this way (an add-ons
-  manager, a faction encyclopedia and a settings page), on Linux under Proton and on the Steam Deck.
+- **In play:** TF adds five main-menu buttons this way, each opening a screen of its own (online play, an add-ons
+  manager, a faction encyclopedia, a settings page and a changelog), on Linux under Proton and on the Steam Deck.
 
 > [!TIP]
 > **In Tiberian Factions**
 >
-> TF's main menu has TIBERIAN FACTIONS ADD-ONS, FACTION ENCYCLOPEDIA and TIBERIAN FACTIONS SETTINGS, each a
-> clone of Exit Game. The ADD-ONS screen is a restyled copy of TF's campaign page, run on `SplashScreen`. It has
-> tabs and rows cloned from stock widgets, checkboxes from the Bonus Gallery, and a download bar, and it subscribes,
+> TF's main menu has ONLINE, TF ADD-ONS, FACTION ENCYCLOPEDIA, TF SETTINGS and MODS CHANGELOG in a column of their
+> own, each a clone of Exit Game. The add-ons screen is a restyled copy of TF's campaign page, run on `SplashScreen`.
+> It has tabs and rows cloned from stock widgets, checkboxes from the Bonus Gallery, and a download bar, and it subscribes,
 > downloads and switches the mod's asset packs on and off.
 >
-> ![TF's ADD-ONS screen](img/add-ons-screen.jpg)
+> ![TF's add-ons screen](img/add-ons-screen.jpg)
 >
-> TF's ADD-ONS screen: a screen of the mod's own, on the launcher's unused SplashScreen class. The pack logos are removed from this shot because they use EA's Tiberian Sun logo.
+> TF's add-ons screen: a screen of the mod's own, on the launcher's unused SplashScreen class. The pack logos are removed from this shot because they use EA's Tiberian Sun logo.
