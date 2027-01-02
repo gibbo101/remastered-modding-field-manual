@@ -26,8 +26,9 @@ offset from such a page, check the SHA-256 of the user's `ClientG.exe` against i
   folders in a named subfolder; EA's Uploader.exe hangs the same way; the launcher's mod tags and the map tags.
 
 - [HD-only mods](getting-started/hd-only-mods.md): the manual assumes HD graphics mode; switch off the classic option
-  with CNCDisableLegacyGraphicsOption in GameConstants_Mod.xml when new art exists only in HD; TD's classic art: the
-  palette remap rule and the Obelisk beam's RA indices.
+  with CNCDisableLegacyGraphicsOption in GameConstants_Mod.xml when new art exists only in HD; stop the DLL
+  drawing the classic picture after every tick (Map.Render, CNC_Get_Visible_Page); TD's classic art: the palette
+  remap rule and the Obelisk beam's RA indices.
 
 ## File formats
 

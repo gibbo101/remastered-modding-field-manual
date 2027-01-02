@@ -1,7 +1,7 @@
 ---
 title: HD-only mods
 description: Most of this manual assumes HD graphics mode. A mod whose new art exists only in HD should switch off the classic-graphics option with one launcher constant, and why bringing TD's classic art into Red Alert is a trap.
-tags: [getting-started, graphics, launcher, game-constants]
+tags: [getting-started, graphics, launcher, game-constants, performance, CNC_Get_Visible_Page]
 holds_for: Steam build 21590013
 status: verified
 unproven: []
@@ -43,6 +43,34 @@ your mod's `Data/XML/GameConstants_Mod.xml`, which the launcher merges over the 
 The base game's `GameConstants.xml` (in `CONFIG.MEG`) defines the same constant, set to `False`, with a comment
 calling it a community-requested mod option so that players can't reach legacy graphics.
 
+## Stop drawing the classic picture
+
+With one human player, EA's DLL draws the whole classic picture after every tick, even in HD. If your mod is
+HD-only, nobody ever sees it, and in a big match it can take a large part of each tick.
+
+First switch classic mode off, as above. Then make two changes in `DLLInterface.cpp`:
+
+1. Near the end of `CNC_Advance_Instance`, take out the draw:
+
+```cpp
+if (DLLExportClass::Legacy_Render_Enabled()) {
+    Map.Render();
+}
+```
+
+2. In `CNC_Get_Visible_Page`, straight after the first check, answer with the picture's size and nothing else:
+
+```cpp
+if (Map.MapCellWidth > 0 && Map.MapCellHeight > 0) {
+    width = Map.MapCellWidth * CELL_PIXEL_W;
+    height = Map.MapCellHeight * CELL_PIXEL_H;
+    return true;
+}
+```
+
+Don't return `false` there. The launcher asks for this picture every frame, and on `false` it switches to an empty
+classic view. Leave the other `Map.Render()` calls alone: they run once, when a match starts or loads.
+
 ## Porting TD's classic art: why not support classic mode as well?
 
 > [!CAUTION]
@@ -81,6 +109,8 @@ add, and the last three points (shared shapes, HD-only art, and the DLL not know
 
 - The constant, its default and its comment appear in the stock `GameConstants.xml` in `CONFIG.MEG`.
 - Tiberian Factions sets it to `True` this way. In play, the classic option and the spacebar toggle are gone.
+- The draw after every tick is in EA's released source. Tiberian Factions has shipped both changes since October
+  2026. On a 126x126 map, drawing and copying the picture had cost it about 1.3 ms a frame.
 - DontCryJustDie gave the same setting independently, for his own mod.
 - The classic-mode problems: the palette ranges in EA's TD source (the house-colour remap tables change exactly
   176–191) and in Red Alert's own `PALETTE.CPS` (row 0 is 80–95, read from the base game). The Obelisk beam indices
